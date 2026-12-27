@@ -1,0 +1,9 @@
+/*
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+
+/data/snow-reports.json
+  Cache-Control: public, max-age=60
+
+/data/snow-reports.js
+  Cache-Control: public, max-age=60

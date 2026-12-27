@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>North Shore Snow &amp; Cams — Cypress, Grouse &amp; Mt Seymour</title>
+  <meta name="description" content="Live webcams, official snow reports, and Open-Meteo mountain weather for Vancouver's 3 North Shore ski resorts: Cypress Mountain, Grouse Mountain, and Mt Seymour." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M2 22L10.5 7L16.5 16.5L20 11L26 22H2Z" fill="currentColor" opacity="0.16"/>
+            <path d="M2 22L10.5 7L16.5 16.5L20 11L26 22H2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M7.6 12.2L10.5 13.8L13.1 11.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>North Shore Snow &amp; Cams</h1>
+          <p class="subtitle">Cypress Mountain · Grouse Mountain · Mt Seymour — Vancouver, BC</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-pills" aria-live="polite">
+          <span class="status-pill" id="pill-weather" title="Weather data from Open-Meteo API">
+            <span class="dot dot-loading"></span>
+            <span>Open-Meteo</span>
+          </span>
+          <span class="status-pill" id="pill-reports" title="Snow reports from official resort pages">
+            <span class="dot dot-loading"></span>
+            <span>Snow Reports</span>
+          </span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="View mode">
+          <button type="button" class="seg-btn active" data-view="full">Full View</button>
+          <button type="button" class="seg-btn" data-view="cams">All Cams</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Units">
+          <button type="button" class="seg-btn active" data-unit="metric">cm / °C</button>
+          <button type="button" class="seg-btn" data-unit="imperial">in / °F</button>
+        </div>
+
+        <button type="button" class="btn-refresh" id="btn-refresh" title="Refresh weather, snow reports, and snapshot cams">
+          <svg class="icon-refresh" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Shown only when opened directly via file:// where YouTube blocks embeds (Error 153) -->
+    <div class="protocol-banner hidden" id="protocol-banner" role="status"></div>
+
+    <!-- At-a-glance comparison strip across all 3 resorts -->
+    <section class="compare-section" aria-label="North Shore Quick Comparison">
+      <div class="compare-grid" id="compare-grid"></div>
+    </section>
+
+    <!-- All Cams Wall mode (hidden in Full View) -->
+    <section class="cams-wall-section hidden" id="cams-wall-section" aria-label="All North Shore Webcams">
+      <div class="wall-header">
+        <div>
+          <h2>All North Shore Live Webcams</h2>
+          <p class="muted">Live feeds across Cypress Mountain, Grouse Mountain, and Mt Seymour. Select any resort filter or switch back to Full View for snow reports &amp; forecasts.</p>
+        </div>
+        <div class="wall-filters" role="group" aria-label="Filter webcams by resort">
+          <button type="button" class="chip active" data-wall-filter="all">All (13)</button>
+          <button type="button" class="chip" data-wall-filter="cypress">Cypress (7)</button>
+          <button type="button" class="chip" data-wall-filter="grouse">Grouse (4)</button>
+          <button type="button" class="chip" data-wall-filter="seymour">Mt Seymour (2)</button>
+        </div>
+      </div>
+      <div class="cams-wall-grid" id="cams-wall-grid"></div>
+    </section>
+
+    <!-- Full Resort Sections: Cypress, Grouse, Mt Seymour -->
+    <div class="resorts-stack" id="resorts-stack"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <span>Weather &amp; freezing level data live from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (custom base &amp; summit elevations, America/Vancouver).</span>
+        <span>Snow reports &amp; webcams sourced from official resort pages:
+          <a href="https://www.cypressmountain.com/mountain-report" target="_blank" rel="noopener">Cypress Mountain</a>,
+          <a href="https://www.grousemountain.com/current_conditions" target="_blank" rel="noopener">Grouse Mountain</a>, and
+          <a href="https://mtseymour.ca/the-mountain/todays-conditions-hours" target="_blank" rel="noopener">Mt Seymour</a>.
+        </span>
+      </div>
+      <div class="footer-updated mono" id="footer-updated">Initializing…</div>
+    </div>
+  </footer>
+
+  <!-- Embedded snapshot fallback so the static site works even via file:// or offline -->
+  <script src="./data/snow-reports.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
