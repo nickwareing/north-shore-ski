@@ -26,7 +26,7 @@
         desc: "Hollyburn cross-country stadium & base area",
         type: "youtube",
         youtubeId: "VO_KHtz7Ths",
-        url: "https://camstreamer.com/embed/640e2ad0d403ee0/S-47753?rel=0&playsinline=1",
+        url: "https://www.youtube.com/embed/VO_KHtz7Ths?autoplay=1&mute=1&rel=0&playsinline=1",
         externalUrl: "https://www.youtube.com/watch?v=VO_KHtz7Ths",
       },
       {
@@ -35,7 +35,7 @@
         desc: "Nearby 915 m elevation snow depth ruler",
         type: "youtube",
         youtubeId: "Vk7lEg9VW9U",
-        url: "https://camstreamer.com/embed/32464c428262159/S-47477?rel=0&playsinline=1",
+        url: "https://www.youtube.com/embed/Vk7lEg9VW9U?autoplay=1&mute=1&rel=0&playsinline=1",
         externalUrl: "https://www.youtube.com/watch?v=Vk7lEg9VW9U",
       },
     ],

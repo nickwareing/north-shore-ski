@@ -35,7 +35,7 @@
           desc: "Downhill slopes & Eagle Express",
           type: "youtube",
           youtubeId: "GTQQdQ8VVKI",
-          url: "https://camstreamer.com/embed/5e01894243e8115/S-54381?rel=0&playsinline=1",
+          url: "https://www.youtube.com/embed/GTQQdQ8VVKI?autoplay=1&mute=1&rel=0&playsinline=1",
           externalUrl: "https://www.youtube.com/watch?v=GTQQdQ8VVKI",
         },
         {
@@ -44,7 +44,7 @@
           desc: "1,275 m alpine snowfall gauge",
           type: "youtube",
           youtubeId: "wtMOCL1acUQ",
-          url: "https://camstreamer.com/embed/T1H8pfEMeTU3MRL2eVrf9tbrNhIEpJ7XWX5hTkhi?rel=0&playsinline=1",
+          url: "https://www.youtube.com/embed/wtMOCL1acUQ?autoplay=1&mute=1&rel=0&playsinline=1",
           externalUrl: "https://www.youtube.com/watch?v=wtMOCL1acUQ",
         },
         {
@@ -60,7 +60,7 @@
           desc: "Lions Express lift & trails",
           type: "youtube",
           youtubeId: "qJTtV3jTWzI",
-          url: "https://camstreamer.com/embed/Vf8AZVPtzF736tOXxigre1rnVW0GmuzWRx68mvgS?rel=0&playsinline=1",
+          url: "https://www.youtube.com/embed/qJTtV3jTWzI?autoplay=1&mute=1&rel=0&playsinline=1",
           externalUrl: "https://www.youtube.com/watch?v=qJTtV3jTWzI",
         },
         {
@@ -69,7 +69,7 @@
           desc: "Base lodge & plaza area",
           type: "youtube",
           youtubeId: "OSKgIDnBwwQ",
-          url: "https://camstreamer.com/embed/eRzI4m4I7DVVaPqHWCVvlHERvHviYEmqOI3yXz3Q?rel=0&playsinline=1",
+          url: "https://www.youtube.com/embed/OSKgIDnBwwQ?autoplay=1&mute=1&rel=0&playsinline=1",
           externalUrl: "https://www.youtube.com/watch?v=OSKgIDnBwwQ",
         },
         {
@@ -78,7 +78,7 @@
           desc: "915 m base area snow ruler",
           type: "youtube",
           youtubeId: "Vk7lEg9VW9U",
-          url: "https://camstreamer.com/embed/32464c428262159/S-47477?rel=0&playsinline=1",
+          url: "https://www.youtube.com/embed/Vk7lEg9VW9U?autoplay=1&mute=1&rel=0&playsinline=1",
           externalUrl: "https://www.youtube.com/watch?v=Vk7lEg9VW9U",
         },
         {
@@ -87,7 +87,7 @@
           desc: "Hollyburn cross-country trails",
           type: "youtube",
           youtubeId: "VO_KHtz7Ths",
-          url: "https://camstreamer.com/embed/640e2ad0d403ee0/S-47753?rel=0&playsinline=1",
+          url: "https://www.youtube.com/embed/VO_KHtz7Ths?autoplay=1&mute=1&rel=0&playsinline=1",
           externalUrl: "https://www.youtube.com/watch?v=VO_KHtz7Ths",
         },
       ],
@@ -1136,7 +1136,11 @@
       }
     } else {
       const iframeSrc = cam.type === "youtube" ? buildYoutubeEmbedUrl(cam) : cam.url;
-      media = `<iframe src="${esc(iframeSrc)}" title="${esc(cam.name)}" data-yt-cam="${cam.type === "youtube" ? esc(cam.id) : ""}"${lazyAttr} allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      if (lazy) {
+        media = `<iframe data-src="${esc(iframeSrc)}" title="${esc(cam.name)}" data-yt-cam="${cam.type === "youtube" ? esc(cam.id) : ""}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      } else {
+        media = `<iframe src="${esc(iframeSrc)}" title="${esc(cam.name)}" data-yt-cam="${cam.type === "youtube" ? esc(cam.id) : ""}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      }
     }
 
     return `
@@ -1159,8 +1163,36 @@
     `;
   }
 
+  const lazyIframeObserver =
+    typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const iframe = entry.target;
+              const deferredSrc = iframe.dataset.src;
+              if (deferredSrc) {
+                iframe.src = deferredSrc;
+                delete iframe.dataset.src;
+              }
+              lazyIframeObserver.unobserve(iframe);
+            }
+          },
+          { rootMargin: "350px 0px" }
+        )
+      : null;
+
   function wireYoutubeIframes(container) {
-    if (IS_FILE_PROTOCOL || !container) return;
+    if (!container) return;
+    container.querySelectorAll("iframe[data-src]").forEach((iframe) => {
+      if (lazyIframeObserver) {
+        lazyIframeObserver.observe(iframe);
+      } else {
+        iframe.src = iframe.dataset.src;
+        delete iframe.dataset.src;
+      }
+    });
+    if (IS_FILE_PROTOCOL) return;
     container.querySelectorAll("iframe[data-yt-cam]").forEach((iframe) => {
       const camId = iframe.dataset.ytCam;
       if (!camId || iframe.dataset.ytWired) return;
@@ -1174,8 +1206,8 @@
         } catch {}
       };
       iframe.addEventListener("load", () => {
+        if (!iframe.getAttribute("src")) return;
         sendHandshake();
-        // Second handshake after redirect completes (for CamStreamer -> YouTube 302)
         setTimeout(sendHandshake, 800);
       });
     });
@@ -1288,8 +1320,9 @@
         .join("") + showAllBtn;
 
     const visibleCams = resort.cams.filter((c) => activeIds.includes(c.id));
+    const isBelowFold = resort.id !== "cypress";
     grid.className = `cams-grid ${visibleCams.length === 1 ? "single" : visibleCams.length >= 3 ? "many" : ""}`;
-    grid.innerHTML = visibleCams.map((c) => buildCamCardHtml(c)).join("");
+    grid.innerHTML = visibleCams.map((c) => buildCamCardHtml(c, null, isBelowFold)).join("");
     wireYoutubeIframes(grid);
   }
 
