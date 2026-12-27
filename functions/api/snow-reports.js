@@ -96,7 +96,7 @@ async function fetchCypress() {
   );
   const announcement = primaryComment
     ? truncateClean(
-        stripHtml(primaryComment.text).replace(/^Mountain updates\s*/i, ""),
+        stripHtml(primaryComment.text).replace(/^Mountain updates[:\s–-]*/i, ""),
         250
       )
     : null;

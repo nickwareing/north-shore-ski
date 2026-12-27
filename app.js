@@ -524,7 +524,7 @@
           .replace(/&nbsp;/g, " ")
           .replace(/\s+/g, " ")
           .trim()
-          .replace(/^Mountain updates\s*/i, "")
+          .replace(/^Mountain updates[:\s–-]*/i, "")
       : null;
 
     return {

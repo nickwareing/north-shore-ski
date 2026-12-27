@@ -61,6 +61,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 a {
@@ -406,6 +407,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -686,6 +688,11 @@ button {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
+}
+
+.webcams-block {
+  min-width: 0;
 }
 
 /* ============ WEBCAMS PANEL ============ */
@@ -863,6 +870,13 @@ button {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.subpanel > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Snowfall KPI grid */
@@ -877,6 +891,7 @@ button {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 11px;
+  min-width: 0;
 }
 
 .kpi-box.primary {
@@ -985,13 +1000,14 @@ button {
 /* ============ OPEN-METEO WEATHER PANEL ============ */
 .weather-current {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 14px;
   align-items: center;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 14px;
+  min-width: 0;
 }
 
 .weather-hero {
@@ -1050,6 +1066,8 @@ button {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .chart-head {
@@ -1070,9 +1088,14 @@ button {
 .chart-legend {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   font-size: 0.7rem;
   color: var(--ink-muted);
+}
+
+.chart-legend .mono {
+  white-space: nowrap;
 }
 
 .lg-item {
@@ -1098,6 +1121,8 @@ button {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .day-tile {
@@ -1240,10 +1265,10 @@ button {
 /* ============ RESPONSIVE ============ */
 @media (max-width: 1120px) {
   .compare-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .data-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .cams-grid.many,
   .cams-wall-grid {
@@ -1252,31 +1277,167 @@ button {
 }
 
 @media (max-width: 760px) {
+  .topbar {
+    position: static;
+  }
+  .topbar-inner {
+    gap: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+  .brand h1 {
+    font-size: 1.02rem;
+  }
+  .subtitle {
+    font-size: 0.72rem;
+  }
+  .topbar-controls {
+    width: 100%;
+    gap: 6px;
+  }
+  .status-pills {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .seg-btn {
+    font-size: 0.72rem;
+    padding: 5px 7px;
+  }
+  .btn-refresh {
+    font-size: 0.72rem;
+    padding: 5px 8px;
+    margin-left: auto;
+  }
   .container {
-    padding: 0 14px;
+    padding: 0 12px;
+  }
+  .main-content {
+    padding-top: 14px;
+    padding-bottom: 32px;
+  }
+  .resort-section {
+    scroll-margin-top: 14px;
   }
   .resort-header,
-  .resort-body {
+  .resort-body,
+  .announcement-bar {
     padding-left: 14px;
     padding-right: 14px;
+  }
+  .resort-header {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    gap: 10px;
+  }
+  .resort-title-row h2 {
+    font-size: 1.18rem;
+  }
+  .resort-links {
+    width: 100%;
+  }
+  .link-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 0.74rem;
+    padding: 6px 8px;
+  }
+  .announcement-bar {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.78rem;
+  }
+  .panel-head {
+    gap: 8px;
+  }
+  .cam-toolbar {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .cam-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .cam-toolbar .chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .cams-grid,
   .cams-grid.many,
   .cams-wall-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cam-caption {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .subpanel {
+    padding: 12px;
+    gap: 12px;
   }
   .weather-current {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px 12px;
+  }
+  .weather-temp-main {
+    font-size: 1.45rem;
   }
   .snow-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .kpi-value {
+    font-size: 1.16rem;
+  }
+  .ops-row {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ops-item {
+    border-right: 0;
+    padding-right: 0;
+    flex-wrap: wrap;
+  }
   .forecast-7d {
-    grid-template-columns: repeat(7, minmax(66px, 1fr));
+    display: flex;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
     padding-bottom: 4px;
+    max-width: 100%;
+  }
+  .forecast-7d .day-tile {
+    flex: 0 0 64px;
   }
   .compare-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .compare-card {
+    padding: 12px 13px;
+  }
+  .cmp-stat-val {
+    font-size: 0.88rem;
+  }
+  .lift-chip {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 560px) {
+  .weather-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .fz-bar-top {
+    flex-wrap: wrap;
+    gap: 4px;
   }
 }
