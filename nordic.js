@@ -356,8 +356,9 @@
       );
       if (!item?.text) continue;
       const body = htmlToCleanText(item.text)
+        .replace(/[_-]{5,}/g, "")
         .split("\n")
-        .filter((line) => !/^[_-]{5,}$/.test(line.trim()))
+        .map((line) => line.trim())
         .join("\n")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
