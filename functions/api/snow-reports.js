@@ -93,6 +93,97 @@ async function fetchText(url) {
   return res.text();
 }
 
+function cleanCypressNordicAnnouncement(comments) {
+  const names = [
+    "Nordic Area Update",
+    "Cross Country Skiing",
+    "Snowshoeing",
+    "Tubing and Sliding",
+  ];
+  const sections = [];
+  for (const target of names) {
+    const item = (comments || []).find(
+      (c) => String(c.name || "").toLowerCase() === target.toLowerCase()
+    );
+    if (!item?.text) continue;
+    const body = htmlToCleanText(item.text)
+      .split("\n")
+      .filter((line) => !/^[_-]{5,}$/.test(line.trim()))
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    if (!body) continue;
+    const prefix =
+      target === "Nordic Area Update"
+        ? item.title
+          ? `${item.title}\n`
+          : ""
+        : `${item.title || target}\n`;
+    sections.push(`${prefix}${body}`);
+  }
+  return sections.length ? sections.join("\n\n") : null;
+}
+
+function extractCypressNordic(data) {
+  const locs = data.currentConditions?.resortLocations?.location || [];
+  const nordicLoc = locs.find((l) => /nordic/i.test(l.name)) || {};
+  const baseLoc = locs.find((l) => /base/i.test(l.name)) || {};
+
+  const areas = (data.facilities?.areas?.area || [])
+    .filter((a) => /nordic/i.test(a.name || ""))
+    .map((a) => {
+      const trails = (a.trails?.trail || []).map((t) => {
+        const feats = Array.isArray(t.featureIcons) ? t.featureIcons : [];
+        return {
+          name: t.name,
+          status: t.status || "Closed",
+          difficulty: t.difficulty || "Novice",
+          groomed: Boolean(t.groomed) || feats.includes("groomed"),
+          trackset: feats.includes("trackset"),
+          comment: t.comment ? stripHtml(t.comment) : null,
+        };
+      });
+      return {
+        name: a.name,
+        openCount: trails.filter((t) => /^open$/i.test(t.status)).length,
+        totalCount: trails.length,
+        trails,
+      };
+    });
+
+  const allTrails = areas.flatMap((a) => a.trails);
+  const trailsOpen = allTrails.filter((t) => /^open$/i.test(t.status)).length;
+  const trailsGroomed = allTrails.filter((t) => t.groomed).length;
+  const trailsTrackset = allTrails.filter((t) => t.trackset).length;
+
+  return {
+    id: "cypress-nordic",
+    name: "Cypress Nordic",
+    status: trailsOpen > 0 ? "Open" : "Closed",
+    alpineStatus: data.operations?.resortStatus || null,
+    reportedAt: data.updated ? formatVancouverTime(data.updated) : null,
+    reportedIso: data.updated || null,
+    sourceUrl: "https://www.cypressmountain.com/nordic-mountain-report",
+    surface: baseLoc?.primarySurface || null,
+    baseDepthCm: toNum(nordicLoc?.base?.centimeters),
+    baseSnowfallCm: {
+      overnight: toNum(baseLoc?.snowOverNight?.centimeters),
+      hours12: toNum(baseLoc?.snow12Hours?.centimeters),
+      hours24: toNum(baseLoc?.snow24Hours?.centimeters),
+      hours48: toNum(baseLoc?.snow48Hours?.centimeters),
+      days7: toNum(baseLoc?.snow7Days?.centimeters),
+      season: toNum(baseLoc?.snowSeasonTotal?.centimeters),
+    },
+    trailsOpen,
+    trailsTotal: allTrails.length,
+    trailsGroomed,
+    trailsTrackset,
+    areas,
+    announcement: cleanCypressNordicAnnouncement(data.comments?.comment),
+    _live: true,
+  };
+}
+
 async function fetchCypress() {
   const url =
     "https://www.cypressmountain.com/api/reportpal?resortName=cy&useReportPal=true";
@@ -168,6 +259,7 @@ async function fetchCypress() {
       rw.numTrailsGroomed != null ? `${rw.numTrailsGroomed} groomed` : null,
     lifts,
     announcement,
+    nordic: extractCypressNordic(data),
     _live: true,
   };
 }
@@ -397,10 +489,17 @@ export async function onRequestGet(context) {
   ]);
 
   const resorts = {};
+  let nordic = null;
   const errors = [];
   for (const r of results) {
     if (r.status === "fulfilled") {
-      resorts[r.value.id] = r.value;
+      if (r.value.id === "cypress" && r.value.nordic) {
+        nordic = r.value.nordic;
+        const { nordic: _omit, ...alpine } = r.value;
+        resorts[alpine.id] = alpine;
+      } else {
+        resorts[r.value.id] = r.value;
+      }
     } else {
       errors.push(String(r.reason));
     }
@@ -410,6 +509,7 @@ export async function onRequestGet(context) {
     fetchedAt: new Date().toISOString(),
     source: "cloudflare-edge",
     resorts,
+    nordic,
     errors,
   });
 

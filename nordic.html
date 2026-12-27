@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Cypress Nordic — Live Cam, Trail Conditions &amp; Weather</title>
+  <meta name="description" content="Live Nordic area webcam, cross-country trail status (groomed &amp; trackset), condition report, and Open-Meteo Hollyburn Ridge weather for Cypress Mountain Nordic Area, West Vancouver." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M2 22L10.5 7L16.5 16.5L20 11L26 22H2Z" fill="currentColor" opacity="0.16"/>
+            <path d="M2 22L10.5 7L16.5 16.5L20 11L26 22H2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M7.6 12.2L10.5 13.8L13.1 11.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>North Shore Snow &amp; Cams</h1>
+          <p class="subtitle">Cypress Nordic · Hollyburn Ridge Cross-Country &amp; Snowshoe — West Vancouver, BC</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <nav class="page-nav" aria-label="Dashboard sections">
+          <a class="page-nav-link" href="./index.html">Alpine</a>
+          <a class="page-nav-link active" href="./nordic.html">Cypress Nordic</a>
+        </nav>
+
+        <div class="status-pills" aria-live="polite">
+          <span class="status-pill" id="pill-weather" title="Weather data from Open-Meteo API">
+            <span class="dot dot-loading"></span>
+            <span>Open-Meteo</span>
+          </span>
+          <span class="status-pill" id="pill-reports" title="Nordic conditions from Cypress Mountain ReportPal">
+            <span class="dot dot-loading"></span>
+            <span>Nordic Report</span>
+          </span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Units">
+          <button type="button" class="seg-btn active" data-unit="metric">cm / °C</button>
+          <button type="button" class="seg-btn" data-unit="imperial">in / °F</button>
+        </div>
+
+        <button type="button" class="btn-refresh" id="btn-refresh" title="Refresh Nordic conditions and weather">
+          <svg class="icon-refresh" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div class="protocol-banner hidden" id="protocol-banner" role="status"></div>
+
+    <section class="resort-section" id="nordic-section" aria-labelledby="heading-nordic">
+      <div class="resort-header" id="header-nordic"></div>
+      <div class="announcement-bar hidden" id="announce-nordic"></div>
+
+      <div class="resort-body">
+        <div class="webcams-block">
+          <div class="panel-head">
+            <h3 class="panel-title"><span class="live-dot"></span>Live Nordic Webcams</h3>
+            <div class="cam-toolbar" id="cam-toolbar-nordic"></div>
+          </div>
+          <div class="cams-grid" id="cams-grid-nordic"></div>
+        </div>
+
+        <div class="data-split">
+          <div class="subpanel" id="report-panel-nordic"></div>
+          <div class="subpanel" id="weather-panel-nordic"></div>
+        </div>
+
+        <div class="nordic-trails-block" id="trails-block-nordic"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <span>Weather &amp; freezing level data live from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Hollyburn Nordic Base 900 m &amp; Upper Trails 1,150 m, America/Vancouver).</span>
+        <span>Nordic trail status, snow depth &amp; webcam sourced from <a href="https://www.cypressmountain.com/nordic-mountain-report" target="_blank" rel="noopener">Cypress Mountain Nordic Report</a>.</span>
+      </div>
+      <div class="footer-updated mono" id="footer-updated">Initializing…</div>
+    </div>
+  </footer>
+
+  <script src="./data/snow-reports.js"></script>
+  <script src="./nordic.js"></script>
+</body>
+</html>

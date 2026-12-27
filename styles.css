@@ -159,6 +159,35 @@ button {
   flex-wrap: wrap;
 }
 
+.page-nav {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 2px;
+}
+
+.page-nav-link {
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.page-nav-link:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.page-nav-link.active {
+  background: var(--ink);
+  color: #ffffff;
+}
+
 .status-pills {
   display: flex;
   align-items: center;
@@ -1228,6 +1257,178 @@ button {
   margin-right: 6px;
 }
 
+/* ============ NORDIC TRAIL DIRECTORY ============ */
+.nordic-trails-block {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.trail-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.diff-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+}
+
+.diff-novice {
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.diff-intermediate {
+  border-radius: 2px;
+  background: #0284c7;
+}
+
+.diff-advanced {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border-radius: 1px;
+  background: #0f172a;
+}
+
+.nordic-zones-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+.zone-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.zone-head h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.zone-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.trail-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.trail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 4px;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.8rem;
+  min-width: 0;
+}
+
+.trail-row:last-child {
+  border-bottom: 0;
+}
+
+.trail-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.trail-name {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.trail-row.is-closed .trail-name {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.trail-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.trail-tag {
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.trail-tag-track {
+  background: var(--snow-bg);
+  border-color: var(--snow-border);
+  color: var(--accent-deep);
+}
+
+.trail-status-pill {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.trail-open {
+  background: var(--open-bg);
+  color: var(--open);
+  border: 1px solid var(--open-border);
+}
+
+.trail-closed {
+  background: var(--closed-bg);
+  color: var(--closed);
+  border: 1px solid var(--closed-border);
+}
+
 /* ============ FOOTER ============ */
 .footer {
   border-top: 1px solid var(--border);
@@ -1376,8 +1577,18 @@ button {
   }
   .cams-grid,
   .cams-grid.many,
-  .cams-wall-grid {
+  .cams-wall-grid,
+  .nordic-zones-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .page-nav {
+    width: 100%;
+  }
+  .page-nav-link {
+    flex: 1 1 50%;
+    text-align: center;
+    font-size: 0.76rem;
+    padding: 6px 8px;
   }
   .cam-caption {
     flex-wrap: wrap;

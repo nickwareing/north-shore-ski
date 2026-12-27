@@ -1,6 +1,6 @@
 // Auto-generated fallback snapshot for static / file:// viewing
 window.__INITIAL_SNOW_REPORTS__ = {
-  "fetchedAt": "2026-12-27T02:19:36.656Z",
+  "fetchedAt": "2026-12-27T02:33:36.661Z",
   "resorts": {
     "cypress": {
       "id": "cypress",
@@ -184,6 +184,340 @@ window.__INITIAL_SNOW_REPORTS__ = {
       ],
       "announcement": "We’re open for the 2026/27 winters season. Lodge Chair opened on December 25th, joining Mystery, the Goldie Magic Carpet & Bear Bowl Learners Area.\n\nNight Ski : we’re open till 9.30pm every night! (except Dec 24th/25th)\n\nThe Pitt Terrain Park & Northland Jump Line is open and Mushroom is currently being rebuilt after the latest storm cycle. Check out the Terrain Parks page for features.\n\nTo see which runs are open - clicking the + button in the sections above for each of our lifts.\n\nStay tuned for more terrain opening updates coming soon!"
     }
+  },
+  "nordic": {
+    "id": "cypress-nordic",
+    "name": "Cypress Nordic",
+    "status": "Open",
+    "alpineStatus": "Closed",
+    "reportedAt": "Sat, Dec 26, 3:12 p.m.",
+    "reportedIso": "2026-12-26T23:12:34Z",
+    "sourceUrl": "https://www.cypressmountain.com/nordic-mountain-report",
+    "surface": "Wet Snow",
+    "baseDepthCm": 117,
+    "baseSnowfallCm": {
+      "overnight": 25,
+      "hours12": 28,
+      "hours24": 28,
+      "hours48": 28,
+      "days7": 58,
+      "season": 128
+    },
+    "trailsOpen": 10,
+    "trailsTotal": 35,
+    "trailsGroomed": 33,
+    "trailsTrackset": 10,
+    "areas": [
+      {
+        "name": "Nordic Lower Trails",
+        "openCount": 10,
+        "totalCount": 14,
+        "trails": [
+          {
+            "name": "Ski School Flats",
+            "status": "Open",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": true,
+            "comment": null
+          },
+          {
+            "name": "Sitzmark",
+            "status": "Open",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": true,
+            "comment": null
+          },
+          {
+            "name": "Sitzmark (backside)",
+            "status": "Open",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": true,
+            "comment": null
+          },
+          {
+            "name": "Lower Telemark",
+            "status": "Open",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": true,
+            "comment": null
+          },
+          {
+            "name": "Lower Wells Grey",
+            "status": "Open",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": true,
+            "comment": null
+          },
+          {
+            "name": "Cross Glades",
+            "status": "Open",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": true,
+            "comment": null
+          },
+          {
+            "name": "Old Rope Tow",
+            "status": "Closed",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Burfield",
+            "status": "Open",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": true,
+            "comment": null
+          },
+          {
+            "name": "Jack Rabbit Loop",
+            "status": "Closed",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Hollyburn",
+            "status": "Open",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": true,
+            "comment": null
+          },
+          {
+            "name": "Lower Powerline",
+            "status": "Open",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": true,
+            "comment": null
+          },
+          {
+            "name": "Roller Coaster",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": false,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Zig-Zag",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": false,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Sidewinder",
+            "status": "Open",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": true,
+            "comment": null
+          }
+        ]
+      },
+      {
+        "name": "Nordic Ridge Trails",
+        "openCount": 0,
+        "totalCount": 9,
+        "trails": [
+          {
+            "name": "Upper Telemark",
+            "status": "Closed",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Upper Wells Grey",
+            "status": "Closed",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Upper Powerline",
+            "status": "Closed",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Connector",
+            "status": "Closed",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Pop Fly",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Brothers Pass",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Upper Mobratten",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Russel",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Brothers Canyon West",
+            "status": "Closed",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          }
+        ]
+      },
+      {
+        "name": "Nordic Upper Trails",
+        "openCount": 0,
+        "totalCount": 7,
+        "trails": [
+          {
+            "name": "Five Lakes",
+            "status": "Closed",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Unknown Lake",
+            "status": "Closed",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Triangle Lake",
+            "status": "Closed",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Triangle Meadows",
+            "status": "Closed",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Pacific",
+            "status": "Closed",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Romstad",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "4th Lake",
+            "status": "Closed",
+            "difficulty": "Novice",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          }
+        ]
+      },
+      {
+        "name": "Nordic Far East Trails",
+        "openCount": 0,
+        "totalCount": 5,
+        "trails": [
+          {
+            "name": "Jack Pratt",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Grand National",
+            "status": "Closed",
+            "difficulty": "Intermediate",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Brothers Canyon East",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "Lower Mobratten",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          },
+          {
+            "name": "West Lake",
+            "status": "Closed",
+            "difficulty": "Advanced",
+            "groomed": true,
+            "trackset": false,
+            "comment": null
+          }
+        ]
+      }
+    ],
+    "announcement": "Saturday, December 26th 2026\nAfternoon Update:\n\nThe Nordic area will be closed at 4pm due to power outage. We will not be operating for Night Ski, as well as our 4pm and 6pm tubing session.\n\nThank you for your understanding and we will provide more updates as they come."
   },
   "errors": []
 }
