@@ -316,11 +316,38 @@
     return m ? Number(m[0]) : null;
   }
 
-  function truncateClean(text, maxLen = 260) {
-    if (!text || text.length <= maxLen) return text || null;
-    const cut = text.slice(0, maxLen);
-    const lastSpace = cut.lastIndexOf(" ");
-    return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).trim() + "…";
+  function htmlToCleanText(html) {
+    return String(html || "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(?:p|div|li|h[1-6])>/gi, "\n\n")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&#0?39;|&rsquo;/g, "'")
+      .replace(/&lsquo;/g, "'")
+      .replace(/&ldquo;|&rdquo;|&quot;/g, '"')
+      .replace(/&ndash;/g, "–")
+      .replace(/&mdash;/g, "—")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .split("\n")
+      .map((line) => line.replace(/[ \t]+/g, " ").trim())
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  function cleanCypressAnnouncement(rawHtml) {
+    const cleaned = htmlToCleanText(rawHtml)
+      .split("\n")
+      .filter(
+        (line) =>
+          !/^(HOURS OF OPERATION|NORDIC AREA MOUNTAIN REPORT)$/i.test(line.trim())
+      )
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    return cleaned || null;
   }
 
   /* ============ OPEN-METEO LIVE FETCH ============ */
@@ -517,14 +544,7 @@
       (c) => c.background === "Primary" || c.name === "Comment"
     );
     const cleanComment = primaryComment
-      ? primaryComment.text
-          .replace(/<br\s*\/?>/gi, " ")
-          .replace(/<[^>]+>/g, " ")
-          .replace(/&amp;/g, "&")
-          .replace(/&nbsp;/g, " ")
-          .replace(/\s+/g, " ")
-          .trim()
-          .replace(/^Mountain updates[:\s–-]*/i, "")
+      ? cleanCypressAnnouncement(primaryComment.text)
       : null;
 
     return {
@@ -567,7 +587,7 @@
       runsNote:
         rw.numTrailsGroomed != null ? `${rw.numTrailsGroomed} groomed` : null,
       lifts,
-      announcement: truncateClean(cleanComment, 250),
+      announcement: cleanComment,
       _live: true,
     };
   }
@@ -584,9 +604,17 @@
     const repM = md.match(/(\d{1,2}:\d{2}\s*(?:AM|PM))\s+Report/i);
     const condM = md.match(/###\s*-?\d+\s*[˚°]F\s*\n+([^\n]+)/i);
 
-    const annM = md.match(/###\s*Announcements\s*\n+([^\n]+)/i);
-    const announcement = annM
-      ? truncateClean(annM[1].replace(/\*\*/g, "").trim(), 250)
+    const annSec = md.match(/###\s*Announcements\s*\n+([\s\S]*?)(?:\n\*\s+\[Activities|\n##\s+)/i);
+    const announcement = annSec
+      ? annSec[1]
+          .replace(/^\*\s+\d+\s*$/gm, "")
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+          .replace(/\*\*/g, "")
+          .split("\n")
+          .map((l) => l.trim())
+          .join("\n")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim() || null
       : null;
 
     const lifts = [];
@@ -706,7 +734,19 @@
       if (trailMatches?.length) runsTotal = trailMatches.length;
     }
 
-    const noteM = md.match(/(We[’']re open[^\n]+(?:\n+Night Ski[^\n]+)?)/i);
+    // Capture the full operational note block between Food & Beverage table and teaser cards
+    const noteSec = md.match(
+      /(?:Food & Beverage[\s\S]*?\|[^\n]*\|\s*\n+)([\s\S]*?)(?=\n\[!\[Image|\n###\s+\[)/i
+    );
+    const announcement = noteSec
+      ? noteSec[1]
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, " $1 ")
+          .split("\n")
+          .map((l) => l.replace(/[ \t]+/g, " ").trim())
+          .join("\n")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim() || null
+      : null;
     const liftsOpen = lifts.filter((l) => /^open$/i.test(l.status)).length;
     const nightRuns = nightRunsM ? Number(nightRunsM[1]) : null;
 
@@ -741,9 +781,7 @@
       runsTotal,
       runsNote: nightRuns != null ? `${nightRuns} night open` : null,
       lifts,
-      announcement: noteM
-        ? truncateClean(noteM[1].replace(/\s+/g, " ").trim(), 250)
-        : null,
+      announcement,
       _live: true,
     };
   }
@@ -1324,7 +1362,7 @@
     const annEl = document.getElementById(`announce-${resort.id}`);
     if (rep?.announcement) {
       annEl.classList.remove("hidden");
-      annEl.innerHTML = `<span class="announcement-label">Resort Note</span><span>${esc(rep.announcement)}</span>`;
+      annEl.innerHTML = `<span class="announcement-label">Condition Report</span><div class="announcement-text">${esc(rep.announcement)}</div>`;
     } else {
       annEl.classList.add("hidden");
       annEl.innerHTML = "";

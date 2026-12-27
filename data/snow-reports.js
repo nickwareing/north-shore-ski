@@ -1,6 +1,6 @@
 // Auto-generated fallback snapshot for static / file:// viewing
 window.__INITIAL_SNOW_REPORTS__ = {
-  "fetchedAt": "2026-12-27T02:05:56.334Z",
+  "fetchedAt": "2026-12-27T02:19:36.656Z",
   "resorts": {
     "cypress": {
       "id": "cypress",
@@ -64,7 +64,7 @@ window.__INITIAL_SNOW_REPORTS__ = {
           "hours": "09:00–16:00"
         }
       ],
-      "announcement": ": Dec 26 Cypress Mountain is closed due to a power outage. Night skiing and night Nordic activities are cancelled tonight, Dec. 26. Night ticket and activity holders will receive a credit voucher on their account. Sky Chair is re-scheduled to open the…"
+      "announcement": "Mountain updates: Dec 26\nCypress Mountain is closed due to a power outage. Night skiing and night Nordic activities are cancelled tonight, Dec. 26. Night ticket and activity holders will receive a credit voucher on their account. Sky Chair is re-scheduled to open the afternoon of Dec. 27. Thank you for your patience as our Cypress Team members work hard to help everyone.\n\nDue to the power outage the on-mountain webcams will be offline until power is restored.\n\nShare the mountains. Please treat your fellow skiers, riders, and our team members with kindness and respect.\n\nREMINDER Holiday blackout dates: Dec. 26 to Jan. 3\nSilver Extra, Silver, Bronze Season Passes, and Limited Sky Cards aren't valid on these dates. Discount blackout day tickets are available."
     },
     "grouse": {
       "id": "grouse",
@@ -128,18 +128,18 @@ window.__INITIAL_SNOW_REPORTS__ = {
           "hours": null
         }
       ],
-      "announcement": "For today's schedule of activities and dining options, please visit Today on Grouse."
+      "announcement": null
     },
     "seymour": {
       "id": "seymour",
       "name": "Mt Seymour",
       "status": "Open",
-      "reportedAt": "Sat Dec 26 @ 04:29pm",
+      "reportedAt": "Sat Dec 26 @ 07:17pm",
       "reportedIso": null,
       "sourceUrl": "https://mtseymour.ca/the-mountain/todays-conditions-hours",
       "conditions": "Fog",
       "visibility": "Limited",
-      "resortTempC": -1,
+      "resortTempC": 1,
       "snowfallCm": {
         "overnight": null,
         "hours12": null,
@@ -182,7 +182,7 @@ window.__INITIAL_SNOW_REPORTS__ = {
           "hours": "8:30 AM - 9:30 PM"
         }
       ],
-      "announcement": "We’re open for the 2026/27 winters season. Lodge Chair opened on December 25th, joining Mystery, the Goldie Magic Carpet & Bear Bowl Learners Area. Night Ski : we’re open till 9.30pm every night! (except Dec 24th/25th)"
+      "announcement": "We’re open for the 2026/27 winters season. Lodge Chair opened on December 25th, joining Mystery, the Goldie Magic Carpet & Bear Bowl Learners Area.\n\nNight Ski : we’re open till 9.30pm every night! (except Dec 24th/25th)\n\nThe Pitt Terrain Park & Northland Jump Line is open and Mushroom is currently being rebuilt after the latest storm cycle. Check out the Terrain Parks page for features.\n\nTo see which runs are open - clicking the + button in the sections above for each of our lifts.\n\nStay tuned for more terrain opening updates coming soon!"
     }
   },
   "errors": []

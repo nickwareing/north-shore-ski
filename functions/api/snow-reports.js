@@ -16,11 +16,38 @@ function toNum(v) {
   return m ? Number(m[0]) : null;
 }
 
-function truncateClean(text, maxLen = 260) {
-  if (!text || text.length <= maxLen) return text || null;
-  const cut = text.slice(0, maxLen);
-  const lastSpace = cut.lastIndexOf(" ");
-  return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).trim() + "…";
+function htmlToCleanText(html) {
+  return String(html || "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(?:p|div|li|h[1-6])>/gi, "\n\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#0?39;|&rsquo;/g, "'")
+    .replace(/&lsquo;/g, "'")
+    .replace(/&ldquo;|&rdquo;|&quot;/g, '"')
+    .replace(/&ndash;/g, "–")
+    .replace(/&mdash;/g, "—")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function cleanCypressAnnouncement(rawHtml) {
+  const cleaned = htmlToCleanText(rawHtml)
+    .split("\n")
+    .filter(
+      (line) =>
+        !/^(HOURS OF OPERATION|NORDIC AREA MOUNTAIN REPORT)$/i.test(line.trim())
+    )
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return cleaned || null;
 }
 
 function stripHtml(html) {
@@ -95,10 +122,7 @@ async function fetchCypress() {
     (c) => c.background === "Primary" || c.name === "Comment"
   );
   const announcement = primaryComment
-    ? truncateClean(
-        stripHtml(primaryComment.text).replace(/^Mountain updates[:\s–-]*/i, ""),
-        250
-      )
+    ? cleanCypressAnnouncement(primaryComment.text)
     : null;
 
   const baseDepth = toNum(mid?.base?.centimeters) || toNum(base?.base?.centimeters);
@@ -171,7 +195,7 @@ async function fetchGrouse() {
     /<p>\s*([^<]+?)\s*<span[^>]*class=['"]time report-label['"][^>]*>\s*Report/i
   );
   const alertMatch = html.match(
-    /conditions-alert__content['"]>([\s\S]*?)<\/div>\s*<\/div>/i
+    /<h3>\s*Announcements\s*<\/h3>\s*<div[^>]*class=['"]conditions-alert__content['"][^>]*>([\s\S]*?)<\/div>\s*<\/div>/i
   );
 
   const lifts = [];
@@ -250,7 +274,7 @@ async function fetchGrouse() {
     runsTotal,
     runsNote: null,
     lifts,
-    announcement: alertMatch ? truncateClean(stripHtml(alertMatch[1]), 250) : null,
+    announcement: alertMatch ? htmlToCleanText(alertMatch[1]) || null : null,
     _live: true,
   };
 }
@@ -311,10 +335,9 @@ async function fetchSeymour() {
   const nightRuns = toNum(getCircle(/Night Runs Open/i));
   const liftsOpen = lifts.filter((l) => /^open$/i.test(l.status)).length;
 
-  const noteMatch =
-    html.match(
-      /field--name-field-hours-copy[\s\S]{0,1200}?<div[^>]*class="[^"]*field__item[^"]*"[^>]*>([\s\S]*?)<\/div>/i
-    ) || html.match(/(We(?:’|'|&#0?39;|&rsquo;)re open[\s\S]{0,500}?)<\/p>/i);
+  const noteMatch = html.match(
+    /class="[^"]*field--name-body[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/i
+  );
 
   return {
     id: "seymour",
@@ -348,7 +371,7 @@ async function fetchSeymour() {
     runsTotal: totalRuns || null,
     runsNote: nightRuns != null ? `${nightRuns} night open` : null,
     lifts,
-    announcement: noteMatch ? truncateClean(stripHtml(noteMatch[1]), 250) : null,
+    announcement: noteMatch ? htmlToCleanText(noteMatch[1]) || null : null,
     _live: true,
   };
 }

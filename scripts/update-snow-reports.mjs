@@ -24,11 +24,38 @@ function toNum(v) {
   return m ? Number(m[0]) : null;
 }
 
-function truncateClean(text, maxLen = 280) {
-  if (!text || text.length <= maxLen) return text || null;
-  const cut = text.slice(0, maxLen);
-  const lastSpace = cut.lastIndexOf(" ");
-  return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).trim() + "…";
+function htmlToCleanText(html) {
+  return String(html || "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(?:p|div|li|h[1-6])>/gi, "\n\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#0?39;|&rsquo;/g, "'")
+    .replace(/&lsquo;/g, "'")
+    .replace(/&ldquo;|&rdquo;|&quot;/g, '"')
+    .replace(/&ndash;/g, "–")
+    .replace(/&mdash;/g, "—")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function cleanCypressAnnouncement(rawHtml) {
+  const cleaned = htmlToCleanText(rawHtml)
+    .split("\n")
+    .filter(
+      (line) =>
+        !/^(HOURS OF OPERATION|NORDIC AREA MOUNTAIN REPORT)$/i.test(line.trim())
+    )
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return cleaned || null;
 }
 
 function stripHtml(html) {
@@ -110,10 +137,7 @@ async function fetchCypress() {
     (c) => c.background === "Primary" || c.name === "Comment"
   );
   const announcement = primaryComment
-    ? truncateClean(
-        stripHtml(primaryComment.text).replace(/^Mountain updates[:\s–-]*/i, ""),
-        260
-      )
+    ? cleanCypressAnnouncement(primaryComment.text)
     : null;
 
   const baseDepth = toNum(mid?.base?.centimeters) || toNum(base?.base?.centimeters);
@@ -192,10 +216,10 @@ async function fetchGrouse() {
   const reportedAt = timeMatch ? `Today ${stripHtml(timeMatch[1])}` : null;
 
   const alertMatch = html.match(
-    /conditions-alert__content['"]>([\s\S]*?)<\/div>\s*<\/div>/i
+    /<h3>\s*Announcements\s*<\/h3>\s*<div[^>]*class=['"]conditions-alert__content['"][^>]*>([\s\S]*?)<\/div>\s*<\/div>/i
   );
   const announcement = alertMatch
-    ? truncateClean(stripHtml(alertMatch[1]), 260)
+    ? htmlToCleanText(alertMatch[1]) || null
     : null;
 
   // Parse lifts
@@ -344,12 +368,12 @@ async function fetchSeymour() {
   const nightRuns = toNum(getCircle(/Night Runs Open/i));
   const liftsOpen = lifts.filter((l) => /^open$/i.test(l.status)).length;
 
-  // Extract seasonal / operational note
+  // Extract full operational / terrain condition note
   const noteMatch = html.match(
-    /field--name-field-hours-copy[\s\S]{0,1200}?<div[^>]*class="[^"]*field__item[^"]*"[^>]*>([\s\S]*?)<\/div>/i
-  ) || html.match(/(We(?:’|'|&#0?39;|&rsquo;)re open[\s\S]{0,500}?)<\/p>/i);
+    /class="[^"]*field--name-body[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/i
+  );
   const announcement = noteMatch
-    ? truncateClean(stripHtml(noteMatch[1]), 260)
+    ? htmlToCleanText(noteMatch[1]) || null
     : null;
 
   return {

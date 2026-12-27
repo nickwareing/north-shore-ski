@@ -6,25 +6,6 @@ A zero-build static dashboard combining **live webcams**, **official snow report
 - **Grouse Mountain** (866 m – 1,231 m, North Vancouver)
 - **Mt Seymour** (935 m – 1,265 m, North Vancouver)
 
-## Deploy to Cloudflare Pages
-
-All three Cloudflare Pages deployment methods work out of the box (no build step required):
-
-### Option 1: Git Integration (recommended — includes edge `/api/snow-reports` function)
-1. In Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-2. Select the `nickwareing/north-shore-ski` repository (`main` branch).
-3. Leave **Build command** blank and set **Build output directory** to `/`.
-
-### Option 2: Wrangler CLI (includes edge `/api/snow-reports` function)
-```bash
-npx wrangler pages deploy . --project-name north-shore-ski
-```
-
-### Option 3: Cloudflare Dashboard Direct Upload (static-only)
-1. In Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Direct Upload**.
-2. Upload the repository directory or zip archive (`index.html` at root).
-3. Note: Direct Upload serves static assets only; the app automatically falls back to client-side live report fetching via `r.jina.ai` plus the bundled `data/snow-reports.json` snapshot.
-
 ## Run locally
 
 Serve statically over HTTP (so embedded YouTube live streams receive an HTTP `Referer` header — browsers omit `Referer` on `file://`, which triggers YouTube Error 153):
