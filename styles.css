@@ -433,6 +433,62 @@ button {
   gap: 14px;
 }
 
+/* Shared North Shore Visibility & Cloud Cover Card (shown once on Alpine page) */
+.ns-sky-card {
+  margin-top: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ns-sky-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+.ns-sky-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ns-sky-resorts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ns-sky-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+}
+
+.ns-sky-chip strong {
+  color: var(--ink);
+}
+
+.ns-sky-right {
+  min-width: 0;
+}
+
 .compare-card {
   display: flex;
   flex-direction: column;
@@ -602,6 +658,12 @@ button {
   background: var(--danger-bg);
   color: var(--danger);
   border: 1px solid #fecaca;
+}
+
+.badge-neutral {
+  background: var(--closed-bg);
+  color: var(--closed);
+  border: 1px solid var(--closed-border);
 }
 
 /* ============ RESORT SECTIONS ============ */
@@ -1098,6 +1160,128 @@ button {
   white-space: nowrap;
 }
 
+/* Visibility & Cloud Layers Card */
+.vis-cloud-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sky-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.sky-clear {
+  background: var(--open-bg);
+  color: var(--open);
+  border: 1px solid var(--open-border);
+}
+
+.sky-high {
+  background: var(--snow-bg);
+  color: var(--accent-deep);
+  border: 1px solid var(--snow-border);
+}
+
+.sky-patchy {
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-strong);
+}
+
+.sky-fog {
+  background: var(--warn-bg);
+  color: #b45309;
+  border: 1px solid var(--warn-border);
+}
+
+.cloud-layers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.cloud-layer {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cloud-layer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.69rem;
+}
+
+.cloud-layer-name {
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.cloud-layer-pct {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.cloud-layer-sub {
+  font-size: 0.63rem;
+  color: var(--ink-muted);
+}
+
+.cloud-bar-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.cloud-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #64748b;
+}
+
+.cloud-bar-fill.is-low-heavy {
+  background: #d97706;
+}
+
+.cloud-bar-fill.is-low-mid {
+  background: #0284c7;
+}
+
+.day-sky {
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.day-sky.is-fog {
+  color: #b45309;
+}
+
+.day-sky.is-sun {
+  color: #0369a1;
+}
+
 /* Hourly 24h Chart */
 .chart-card {
   background: var(--surface);
@@ -1477,6 +1661,9 @@ button {
   .compare-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .ns-sky-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .data-split {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1656,6 +1843,10 @@ button {
   .weather-meta-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 5px;
+  }
+  .cloud-layers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
   }
   .fz-bar-top {
     flex-wrap: wrap;

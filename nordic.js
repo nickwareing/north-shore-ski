@@ -141,6 +141,42 @@
     return `${Math.round(kmh)} km/h`;
   }
 
+  function fmtVis(meters) {
+    if (meters === null || meters === undefined || Number.isNaN(meters)) return "—";
+    if (state.unit === "imperial") {
+      const miles = meters / 1609.344;
+      if (miles < 0.25) return `${Math.round(meters * 3.28084)} ft`;
+      return miles < 10 ? `${miles.toFixed(1)} mi` : `${Math.round(miles)} mi`;
+    }
+    if (meters < 1000) return `${Math.round(meters)} m`;
+    const km = meters / 1000;
+    return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
+  }
+
+  function visCategory(meters) {
+    if (meters === null || meters === undefined || Number.isNaN(meters)) return "";
+    if (meters < 1000) return "Whiteout / fog";
+    if (meters < 4000) return "Limited";
+    if (meters < 10000) return "Moderate";
+    return "Clear";
+  }
+
+  function skySummary(visM, cloudTotal, cloudLow) {
+    if ((visM != null && visM < 1500) || (cloudLow != null && cloudLow >= 75)) {
+      return { label: "Low cloud / fog risk", cls: "sky-fog" };
+    }
+    if (cloudLow != null && cloudLow >= 35) {
+      return { label: "Patchy low cloud", cls: "sky-patchy" };
+    }
+    if (cloudTotal != null && cloudTotal >= 70) {
+      return { label: "High / mid overcast", cls: "sky-high" };
+    }
+    if (cloudTotal != null && cloudTotal >= 30) {
+      return { label: "Partly cloudy", cls: "sky-patchy" };
+    }
+    return { label: "Clear skies", cls: "sky-clear" };
+  }
+
   function windDirLabel(deg) {
     if (deg === null || deg === undefined || Number.isNaN(deg)) return "";
     const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
@@ -184,10 +220,11 @@
   }
 
   function statusBadgeClass(status) {
-    if (!status) return "badge-closed";
+    if (!status) return "badge-neutral";
     if (/open/i.test(status)) return "badge-open";
+    if (/closed/i.test(status)) return "badge-closed";
     if (/standby|hold|limited/i.test(status)) return "badge-standby";
-    return "badge-closed";
+    return "badge-neutral";
   }
 
   /* ============ OPEN-METEO HOLLYBURN NORDIC WEATHER ============ */
@@ -204,6 +241,7 @@
         "snowfall",
         "weather_code",
         "cloud_cover",
+        "visibility",
         "wind_speed_10m",
         "wind_gusts_10m",
         "wind_direction_10m",
@@ -214,6 +252,11 @@
         "rain",
         "precipitation_probability",
         "freezing_level_height",
+        "visibility",
+        "cloud_cover",
+        "cloud_cover_low",
+        "cloud_cover_mid",
+        "cloud_cover_high",
         "weather_code",
         "wind_speed_10m",
       ].join(","),
@@ -224,6 +267,7 @@
         "snowfall_sum",
         "precipitation_sum",
         "wind_speed_10m_max",
+        "sunshine_duration",
       ].join(","),
       timezone: "America/Vancouver",
       forecast_days: "7",
@@ -254,10 +298,17 @@
         snowCm: base.hourly.snowfall?.[i] ?? 0,
         rainMm: base.hourly.rain?.[i] ?? 0,
         freezingM: base.hourly.freezing_level_height?.[i] ?? null,
+        visM: base.hourly.visibility?.[i] ?? null,
+        cloudTotal: base.hourly.cloud_cover?.[i] ?? null,
+        cloudLow: base.hourly.cloud_cover_low?.[i] ?? null,
+        cloudMid: base.hourly.cloud_cover_mid?.[i] ?? null,
+        cloudHigh: base.hourly.cloud_cover_high?.[i] ?? null,
       });
     }
 
     const fzVals = next24.map((h) => h.freezingM).filter((v) => v != null);
+    const visVals = next24.map((h) => h.visM).filter((v) => v != null);
+
     state.weather = {
       current: {
         time: curTime,
@@ -266,6 +317,10 @@
         upperTempC: upper.current?.temperature_2m,
         weatherCode: base.current?.weather_code,
         cloudCover: base.current?.cloud_cover,
+        cloudLow: next24[0]?.cloudLow ?? null,
+        cloudMid: next24[0]?.cloudMid ?? null,
+        cloudHigh: next24[0]?.cloudHigh ?? null,
+        visM: base.current?.visibility ?? next24[0]?.visM ?? null,
         windSpeedKmh: base.current?.wind_speed_10m,
         windGustsKmh: base.current?.wind_gusts_10m,
         windDirDeg: base.current?.wind_direction_10m,
@@ -275,13 +330,39 @@
       snow24hForecastCm: next24.reduce((s, h) => s + (h.snowCm || 0), 0),
       fzMinM: fzVals.length ? Math.min(...fzVals) : null,
       fzMaxM: fzVals.length ? Math.max(...fzVals) : null,
-      daily: (base.daily?.time || []).map((date, i) => ({
-        date,
-        weatherCode: base.daily.weather_code?.[i],
-        tempMaxC: base.daily.temperature_2m_max?.[i],
-        tempMinC: base.daily.temperature_2m_min?.[i],
-        snowSumCm: base.daily.snowfall_sum?.[i] ?? 0,
-      })),
+      visMinM: visVals.length ? Math.min(...visVals) : null,
+      visMaxM: visVals.length ? Math.max(...visVals) : null,
+      daily: (base.daily?.time || []).map((date, i) => {
+        const skiIdxs = [];
+        for (let j = 0; j < times.length; j++) {
+          if (!times[j].startsWith(date)) continue;
+          const hr = Number(times[j].slice(11, 13));
+          if (hr >= 9 && hr <= 16) skiIdxs.push(j);
+        }
+        const avg = (arr) =>
+          arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+        const dayVis = skiIdxs
+          .map((j) => base.hourly.visibility?.[j])
+          .filter((v) => v != null);
+        return {
+          date,
+          weatherCode: base.daily.weather_code?.[i],
+          tempMaxC: base.daily.temperature_2m_max?.[i],
+          tempMinC: base.daily.temperature_2m_min?.[i],
+          snowSumCm: base.daily.snowfall_sum?.[i] ?? 0,
+          sunshineHours:
+            base.daily.sunshine_duration?.[i] != null
+              ? Math.round((base.daily.sunshine_duration[i] / 3600) * 10) / 10
+              : null,
+          skiCloudPct: avg(
+            skiIdxs.map((j) => base.hourly.cloud_cover?.[j]).filter((v) => v != null)
+          ),
+          skiLowCloudPct: avg(
+            skiIdxs.map((j) => base.hourly.cloud_cover_low?.[j]).filter((v) => v != null)
+          ),
+          skiMinVisM: dayVis.length ? Math.min(...dayVis) : null,
+        };
+      }),
     };
     state.weatherMode = "live";
     state.weatherFetchedAt = new Date().toISOString();
@@ -638,6 +719,110 @@
     `;
   }
 
+  function buildVisCloudChartSvg(weather) {
+    const hours = weather?.next24 || [];
+    if (!hours.length) return "";
+    const W = 540, H = 96, padL = 36, padR = 10, padT = 12, padB = 20;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const visCapM = 20000;
+    const xFor = (i) => padL + ((i + 0.5) / hours.length) * plotW;
+    const yForVis = (v) => padT + (1 - Math.min(visCapM, Math.max(0, v)) / visCapM) * plotH;
+    const barW = Math.max(6, plotW / hours.length - 4);
+
+    let bars = "", labels = "";
+    const visPts = [];
+    hours.forEach((h, i) => {
+      const cx = xFor(i);
+      const low = h.cloudLow ?? 0;
+      const tot = h.cloudTotal ?? 0;
+      const tip = `${h.hour}:00 — Vis ${fmtVis(h.visM)}, Low cloud ${low}%, Total cloud ${tot}%`;
+      if (low > 2) {
+        const bh = Math.max(2, (low / 100) * plotH);
+        const fill = low >= 70 ? "#f59e0b" : "#94a3b8";
+        bars += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(padT + plotH - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${fill}" opacity="${low >= 70 ? "0.42" : "0.28"}"><title>${tip}</title></rect>`;
+      }
+      if (h.visM != null) visPts.push(`${cx.toFixed(1)},${yForVis(h.visM).toFixed(1)}`);
+      if (i % 4 === 0) {
+        const hr = Number(h.hour);
+        const txt = hr === 0 ? "12a" : hr === 12 ? "12p" : hr > 12 ? `${hr - 12}p` : `${hr}a`;
+        labels += `<text x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" fill="#64748b" font-family="JetBrains Mono, monospace">${txt}</text>`;
+      }
+    });
+
+    const topLbl = state.unit === "imperial" ? "12mi+" : "20km+";
+    const midLbl = state.unit === "imperial" ? "6mi" : "10km";
+    return `
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Next 24 hours visibility and low cloud cover for Cypress Nordic">
+        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="${padL}" y1="${(padT + plotH / 2).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH / 2).toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="${padL - 4}" y="${padT + 4}" text-anchor="end" font-size="8" fill="#94a3b8" font-family="JetBrains Mono, monospace">${topLbl}</text>
+        <text x="${padL - 4}" y="${(padT + plotH / 2 + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="#94a3b8" font-family="JetBrains Mono, monospace">${midLbl}</text>
+        <text x="${padL - 4}" y="${padT + plotH}" text-anchor="end" font-size="8" fill="#94a3b8" font-family="JetBrains Mono, monospace">0</text>
+        ${bars}
+        ${visPts.length > 1 ? `<polyline fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${visPts.join(" ")}"/>` : ""}
+        ${labels}
+      </svg>
+    `;
+  }
+
+  function buildVisCloudSectionHtml(wx) {
+    const c = wx.current;
+    const sky = skySummary(c.visM, c.cloudCover, c.cloudLow);
+    const layers = [
+      {
+        name: "Low",
+        sub: "< 3 km · Trail level",
+        pct: c.cloudLow,
+        cls: (c.cloudLow ?? 0) >= 70 ? "is-low-heavy" : "is-low-mid",
+      },
+      { name: "Mid", sub: "3–8 km deck", pct: c.cloudMid, cls: "" },
+      { name: "High", sub: "> 8 km cirrus", pct: c.cloudHigh, cls: "" },
+    ];
+    const visRange =
+      wx.visMinM != null && wx.visMaxM != null
+        ? `${fmtVis(wx.visMinM)} – ${fmtVis(wx.visMaxM)}`
+        : "—";
+
+    return `
+      <div class="vis-cloud-card">
+        <div class="chart-head" style="margin-bottom:0">
+          <span class="chart-title">Visibility &amp; Cloud Layers (${c.cloudCover != null ? `${c.cloudCover}% total` : "—"})</span>
+          <span class="sky-pill ${sky.cls}">${sky.label}</span>
+        </div>
+        <div class="cloud-layers">
+          ${layers
+            .map(
+              (l) => `
+            <div class="cloud-layer">
+              <div class="cloud-layer-head">
+                <span class="cloud-layer-name">${l.name}</span>
+                <span class="cloud-layer-pct mono">${l.pct != null ? `${l.pct}%` : "—"}</span>
+              </div>
+              <div class="cloud-bar-track">
+                <div class="cloud-bar-fill ${l.cls}" style="width:${Math.max(0, Math.min(100, l.pct ?? 0))}%"></div>
+              </div>
+              <div class="cloud-layer-sub">${l.sub}</div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+        <div>
+          <div class="chart-head" style="margin-bottom:4px">
+            <span class="chart-title" style="font-size:0.71rem">Next 24h Visibility &amp; Low Cloud</span>
+            <div class="chart-legend">
+              <span class="lg-item"><span class="lg-swatch" style="background:#0284c7;height:2px"></span>Vis</span>
+              <span class="lg-item"><span class="lg-swatch" style="background:#f59e0b;opacity:0.65"></span>Low cloud</span>
+              <span class="mono">Vis: ${visRange}</span>
+            </div>
+          </div>
+          ${buildVisCloudChartSvg(wx)}
+        </div>
+      </div>
+    `;
+  }
+
   /* ============ RENDER TELEMETRY & TRAILS ============ */
   function renderStatusPills() {
     const wp = document.getElementById("pill-weather");
@@ -789,16 +974,31 @@
               : new Intl.DateTimeFormat("en-CA", { weekday: "short" }).format(dt);
           const [, icon] = wmoInfo(d.weatherCode);
           const hasSnow = d.snowSumCm >= 0.5;
+          let skyBadge = "";
+          let skyCls = "";
+          if (d.skiMinVisM != null && d.skiMinVisM < 1500 && (d.skiLowCloudPct ?? 0) >= 65) {
+            skyBadge = "🌫️ Fog";
+            skyCls = "is-fog";
+          } else if (d.sunshineHours != null && d.sunshineHours >= 3 && (d.skiLowCloudPct ?? 100) < 55) {
+            skyBadge = `☀️ ${d.sunshineHours}h`;
+            skyCls = "is-sun";
+          } else if (d.skiCloudPct != null) {
+            skyBadge = `☁️ ${d.skiCloudPct}%`;
+          }
+          const tip = `${d.date}: High ${fmtTemp(d.tempMaxC)}, Low ${fmtTemp(d.tempMinC)}, Snow ${fmtSnow(d.snowSumCm, 1)}, Ski-hr cloud ${d.skiCloudPct ?? "—"}% (low ${d.skiLowCloudPct ?? "—"}%), Min vis ${fmtVis(d.skiMinVisM)}, Sun ${d.sunshineHours ?? 0}h`;
           return `
-            <div class="day-tile ${hasSnow ? "has-snow" : ""}">
+            <div class="day-tile ${hasSnow ? "has-snow" : ""}" title="${esc(tip)}">
               <div class="day-name">${dayLbl}</div>
               <div class="day-icon">${icon}</div>
               <div class="day-snow mono ${hasSnow ? "" : "none"}">${hasSnow ? fmtSnow(d.snowSumCm, d.snowSumCm < 10 ? 1 : 0) : "—"}</div>
               <div class="day-temps mono">${fmtTempShort(d.tempMaxC)} <span class="low">${fmtTempShort(d.tempMinC)}</span></div>
+              ${skyBadge ? `<div class="day-sky ${skyCls}">${skyBadge}</div>` : ""}
             </div>
           `;
         })
         .join("");
+
+      const visTag = visCategory(c.visM);
 
       wxEl.innerHTML = `
         <div class="panel-head" style="margin-bottom:0">
@@ -837,11 +1037,13 @@
               <span class="mono">${fmtSnow(wx.snow24hForecastCm, 1)}</span>
             </div>
             <div class="w-meta">
-              <span>Cloud Cover</span>
-              <span class="mono">${c.cloudCover != null ? `${c.cloudCover}%` : "—"}</span>
+              <span>Visibility</span>
+              <span class="mono">${fmtVis(c.visM)}${visTag ? ` · ${visTag}` : ""}</span>
             </div>
           </div>
         </div>
+
+        ${buildVisCloudSectionHtml(wx)}
 
         <div class="chart-card">
           <div class="chart-head">

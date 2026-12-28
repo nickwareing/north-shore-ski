@@ -1,45 +1,45 @@
 {
-  "fetchedAt": "2026-12-27T02:33:36.661Z",
+  "fetchedAt": "2026-12-28T02:35:46.620Z",
   "resorts": {
     "cypress": {
       "id": "cypress",
       "name": "Cypress Mountain",
-      "status": "Closed",
-      "reportedAt": "Sat, Dec 26, 3:12 p.m.",
-      "reportedIso": "2026-12-26T23:12:34Z",
+      "status": "Open",
+      "reportedAt": "Sun, Dec 27, 5:16 p.m.",
+      "reportedIso": "2026-12-28T01:16:48Z",
       "sourceUrl": "https://www.cypressmountain.com/mountain-report",
       "conditions": "Machine Groomed · Wet Snow",
       "visibility": null,
       "resortTempC": null,
       "snowfallCm": {
-        "overnight": 5,
-        "hours12": 0,
-        "hours24": 30,
-        "hours48": 35,
-        "days7": 86,
-        "season": 238
+        "overnight": 12,
+        "hours12": 12,
+        "hours24": 18,
+        "hours48": 23,
+        "days7": 101,
+        "season": 256
       },
       "snowDepthCm": {
-        "primary": 160,
+        "primary": 185,
         "primaryLabel": "Mid-Mtn Base",
-        "secondary": 117,
+        "secondary": 122,
         "secondaryLabel": "Nordic Base"
       },
       "secondarySnowNote": "Base (915 m): 28 cm in 24h",
-      "liftsOpen": 0,
+      "liftsOpen": 4,
       "liftsTotal": 6,
-      "runsOpen": 15,
+      "runsOpen": 25,
       "runsTotal": 61,
-      "runsNote": "11 groomed",
+      "runsNote": "12 groomed",
       "lifts": [
         {
           "name": "Eagle Express",
-          "status": "Closed",
+          "status": "Open",
           "hours": "09:00–22:00"
         },
         {
           "name": "Lions Express",
-          "status": "Closed",
+          "status": "Open",
           "hours": "09:00–22:00"
         },
         {
@@ -49,12 +49,12 @@
         },
         {
           "name": "Easy Rider",
-          "status": "Closed",
+          "status": "Open",
           "hours": "09:00–22:00"
         },
         {
           "name": "Sky Quad",
-          "status": "Closed",
+          "status": "Open",
           "hours": "10:00–21:00"
         },
         {
@@ -63,7 +63,7 @@
           "hours": "09:00–16:00"
         }
       ],
-      "announcement": "Mountain updates: Dec 26\nCypress Mountain is closed due to a power outage. Night skiing and night Nordic activities are cancelled tonight, Dec. 26. Night ticket and activity holders will receive a credit voucher on their account. Sky Chair is re-scheduled to open the afternoon of Dec. 27. Thank you for your patience as our Cypress Team members work hard to help everyone.\n\nDue to the power outage the on-mountain webcams will be offline until power is restored.\n\nShare the mountains. Please treat your fellow skiers, riders, and our team members with kindness and respect.\n\nREMINDER Holiday blackout dates: Dec. 26 to Jan. 3\nSilver Extra, Silver, Bronze Season Passes, and Limited Sky Cards aren't valid on these dates. Discount blackout day tickets are available."
+      "announcement": "Mountain updates:\nShare the mountains. Please treat your fellow skiers, riders, and our team members with kindness and respect.\n\nREMINDER Holiday blackout dates: Dec. 26 to Jan. 3\nSilver Extra, Silver, Bronze Season Passes, and Limited Sky Cards aren't valid on these dates. Discount blackout day tickets are available."
     },
     "grouse": {
       "id": "grouse",
@@ -72,27 +72,27 @@
       "reportedAt": "Today 7:00 PM",
       "reportedIso": null,
       "sourceUrl": "https://www.grousemountain.com/current_conditions",
-      "conditions": "Snowy skies",
+      "conditions": "Lightly snowing skies",
       "visibility": "Limited",
-      "resortTempC": -2,
+      "resortTempC": -1,
       "snowfallCm": {
-        "overnight": 1,
-        "hours12": 9,
-        "hours24": 9,
-        "hours48": 39,
-        "days7": 101,
-        "season": 216
+        "overnight": 7,
+        "hours12": 10,
+        "hours24": 10,
+        "hours48": 22,
+        "days7": 113,
+        "season": 229
       },
       "snowDepthCm": {
-        "primary": 125,
+        "primary": 130,
         "primaryLabel": "Peak Depth",
-        "secondary": 110,
+        "secondary": 120,
         "secondaryLabel": "Plateau Depth"
       },
       "secondarySnowNote": "Ski/Ride hours: 8:45am - 10:00pm",
       "liftsOpen": 4,
       "liftsTotal": 6,
-      "runsOpen": 8,
+      "runsOpen": 12,
       "runsTotal": 34,
       "runsNote": null,
       "lifts": [
@@ -103,7 +103,7 @@
         },
         {
           "name": "Peak Quad",
-          "status": "Standby",
+          "status": "Closed",
           "hours": null
         },
         {
@@ -133,32 +133,32 @@
       "id": "seymour",
       "name": "Mt Seymour",
       "status": "Open",
-      "reportedAt": "Sat Dec 26 @ 07:17pm",
+      "reportedAt": "Sun Dec 27 @ 07:08pm",
       "reportedIso": null,
       "sourceUrl": "https://mtseymour.ca/the-mountain/todays-conditions-hours",
-      "conditions": "Fog",
-      "visibility": "Limited",
-      "resortTempC": 1,
+      "conditions": "Overcast",
+      "visibility": "Variable",
+      "resortTempC": -1,
       "snowfallCm": {
         "overnight": null,
         "hours12": null,
-        "hours24": 15,
-        "hours48": 41,
-        "days7": 94,
-        "season": 216
+        "hours24": 36,
+        "hours48": 37,
+        "days7": 84,
+        "season": 238
       },
       "snowDepthCm": {
-        "primary": 130,
+        "primary": 160,
         "primaryLabel": "Summit Depth",
-        "secondary": 112,
+        "secondary": 127,
         "secondaryLabel": "Base Depth"
       },
-      "secondarySnowNote": "Night runs open: 12",
-      "liftsOpen": 3,
+      "secondarySnowNote": "Night runs open: 17",
+      "liftsOpen": 4,
       "liftsTotal": 4,
-      "runsOpen": 15,
+      "runsOpen": 31,
       "runsTotal": 42,
-      "runsNote": "12 night open",
+      "runsNote": "17 night open",
       "lifts": [
         {
           "name": "Lodge Chair",
@@ -172,8 +172,8 @@
         },
         {
           "name": "Brockton Chair",
-          "status": "Closed",
-          "hours": null
+          "status": "Open",
+          "hours": "2:30 PM - 5:00 PM"
         },
         {
           "name": "Goldie Magic Carpet",
@@ -181,19 +181,19 @@
           "hours": "8:30 AM - 9:30 PM"
         }
       ],
-      "announcement": "We’re open for the 2026/27 winters season. Lodge Chair opened on December 25th, joining Mystery, the Goldie Magic Carpet & Bear Bowl Learners Area.\n\nNight Ski : we’re open till 9.30pm every night! (except Dec 24th/25th)\n\nThe Pitt Terrain Park & Northland Jump Line is open and Mushroom is currently being rebuilt after the latest storm cycle. Check out the Terrain Parks page for features.\n\nTo see which runs are open - clicking the + button in the sections above for each of our lifts.\n\nStay tuned for more terrain opening updates coming soon!"
+      "announcement": "We’re open for the 2026/27 winter season. Lodge Chair opened on December 25th, joining Mystery, the Goldie Magic Carpet & Bear Bowl Learners Area.\n\nNight Ski : we’re open till 9.30pm every night!\n\nThe Pitt Terrain Park & Northland Jump Line is open and Mushroom is currently being rebuilt after the latest storm cycle. Check out the Terrain Parks page for features.\n\nTo see which runs are open - clicking the + button in the sections above for each of our lifts.\n\nStay tuned for more terrain opening updates coming soon!"
     }
   },
   "nordic": {
     "id": "cypress-nordic",
     "name": "Cypress Nordic",
     "status": "Open",
-    "alpineStatus": "Closed",
-    "reportedAt": "Sat, Dec 26, 3:12 p.m.",
-    "reportedIso": "2026-12-26T23:12:34Z",
+    "alpineStatus": "Open",
+    "reportedAt": "Sun, Dec 27, 5:16 p.m.",
+    "reportedIso": "2026-12-28T01:16:48Z",
     "sourceUrl": "https://www.cypressmountain.com/nordic-mountain-report",
     "surface": "Wet Snow",
-    "baseDepthCm": 117,
+    "baseDepthCm": 122,
     "baseSnowfallCm": {
       "overnight": 25,
       "hours12": 28,
@@ -516,7 +516,7 @@
         ]
       }
     ],
-    "announcement": "Saturday, December 26th 2026\nAfternoon Update:\n\nThe Nordic area will be closed at 4pm due to power outage. We will not be operating for Night Ski, as well as our 4pm and 6pm tubing session.\n\nThank you for your understanding and we will provide more updates as they come."
+    "announcement": "Sunday, December 27th 2026\nAfternoon Update:\n\nAll of our trails have been groomed! All open trails are trackset except for Sidewinder Connector and Old Grotto.\n\nFor the most up-to-date trail information, please check the Nordic Pulse app or refer to the list of open trails below.\n\nWe hope you have a wonderful time snowshoeing or cross-country skiing, and thank you for joining us out on the trails!\n\nWaxing tip: Swix Violet Hard Wax\n\nHOURS OF OPERATION for Sunday 27th, December\nCross Country Trails: | 9:00am - 10:00pm |\nSnowshoe Trails: | 9:00am - 5:00pm | *Last tickets & rentals sold at 3:30pm\nLights of Hollyburn: | 5:00pm -10:00pm |\nTubing: | 10:00am - 6:00pm | *SOLD OUT for all timeslots\nSliding: | 10:00am - 4:00pm |\n\nDining\nNordic Cafe | 9:00am - 6:30pm |\nHollyburn Lodge | 10:00am - 10:00pm | *Last call at 9:00pm\n\nSNOWSHOE TRAILS OPEN - Please watch out for thin snow cover, falling snow clumps and unmarked hazards.\n\n- Hollyburn Meadows\n- Burfield Forest\n- Short Cut\n- Cabin Island\n- Tree Island\n- Strait Express\n- Ancient Giants (access via Marr Creek)\n- Marr Creek\n- Marr Giant Connector\n- Sitzmark Glade\n\nMore trails will open as conditions allow. We kindly ask that guests respect all \"Closed\" signage. Updates will be shared regularly through our social media channels and this mountain report.\n\n\"Come on up and enjoy the mountain!\""
   },
   "errors": []
 }
