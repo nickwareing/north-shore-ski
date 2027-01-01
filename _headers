@@ -7,3 +7,12 @@
 
 /data/snow-reports.js
   Cache-Control: public, max-age=60
+
+/og-image.png
+  Cache-Control: public, max-age=86400
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+
+/favicon.svg
+  Cache-Control: public, max-age=86400
