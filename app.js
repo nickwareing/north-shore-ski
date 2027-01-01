@@ -81,15 +81,6 @@
           url: "https://www.youtube.com/embed/Vk7lEg9VW9U?autoplay=1&mute=1&rel=0&playsinline=1",
           externalUrl: "https://www.youtube.com/watch?v=Vk7lEg9VW9U",
         },
-        {
-          id: "cy-nordic",
-          name: "Nordic Area",
-          desc: "Hollyburn cross-country trails",
-          type: "youtube",
-          youtubeId: "VO_KHtz7Ths",
-          url: "https://www.youtube.com/embed/VO_KHtz7Ths?autoplay=1&mute=1&rel=0&playsinline=1",
-          externalUrl: "https://www.youtube.com/watch?v=VO_KHtz7Ths",
-        },
       ],
     },
     {
@@ -250,52 +241,32 @@
 
   function fmtSnow(cm, decimals = 0) {
     if (cm === null || cm === undefined || Number.isNaN(cm)) return "—";
-    if (state.unit === "imperial") {
-      const inches = cm / 2.54;
-      const val = inches < 10 && decimals === 0 ? inches.toFixed(1) : inches.toFixed(decimals);
-      return `${val} in`;
-    }
     return `${Number(cm).toFixed(decimals)} cm`;
   }
 
   function fmtTemp(c) {
     if (c === null || c === undefined || Number.isNaN(c)) return "—";
-    if (state.unit === "imperial") {
-      return `${Math.round((c * 9) / 5 + 32)}°F`;
-    }
     const rounded = Math.round(c * 10) / 10;
     return `${rounded}°C`;
   }
 
   function fmtTempShort(c) {
     if (c === null || c === undefined || Number.isNaN(c)) return "—";
-    if (state.unit === "imperial") return `${Math.round((c * 9) / 5 + 32)}°`;
     return `${Math.round(c)}°`;
   }
 
   function fmtElev(m) {
     if (m === null || m === undefined || Number.isNaN(m)) return "—";
-    if (state.unit === "imperial") {
-      return `${Math.round(m * 3.28084).toLocaleString()} ft`;
-    }
     return `${Math.round(m).toLocaleString()} m`;
   }
 
   function fmtWind(kmh) {
     if (kmh === null || kmh === undefined || Number.isNaN(kmh)) return "—";
-    if (state.unit === "imperial") {
-      return `${Math.round(kmh * 0.621371)} mph`;
-    }
     return `${Math.round(kmh)} km/h`;
   }
 
   function fmtVis(meters) {
     if (meters === null || meters === undefined || Number.isNaN(meters)) return "—";
-    if (state.unit === "imperial") {
-      const miles = meters / 1609.344;
-      if (miles < 0.25) return `${Math.round(meters * 3.28084)} ft`;
-      return miles < 10 ? `${miles.toFixed(1)} mi` : `${Math.round(miles)} mi`;
-    }
     if (meters < 1000) return `${Math.round(meters)} m`;
     const km = meters / 1000;
     return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
@@ -1015,7 +986,7 @@
     const zeroLine =
       zeroY >= padT && zeroY <= padT + plotH
         ? `<line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1"/>
-           <text x="${padL - 4}" y="${(zeroY + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#475569" font-family="JetBrains Mono, monospace">${state.unit === "imperial" ? "32°" : "0°"}</text>`
+           <text x="${padL - 4}" y="${(zeroY + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#475569" font-family="JetBrains Mono, monospace">0°</text>`
         : "";
 
     const topTempLabel = fmtTempShort(maxT);
@@ -1683,7 +1654,7 @@
             </div>
             <div class="w-meta">
               <span>Wind</span>
-              <span class="mono">${windDirLabel(c.windDirDeg)} ${fmtWind(c.windSpeedKmh)} (G${Math.round(state.unit === "imperial" ? (c.windGustsKmh || 0) * 0.621371 : c.windGustsKmh || 0)})</span>
+              <span class="mono">${windDirLabel(c.windDirDeg)} ${fmtWind(c.windSpeedKmh)} (G${Math.round(c.windGustsKmh || 0)})</span>
             </div>
             <div class="w-meta">
               <span>Freezing Level</span>
@@ -1737,19 +1708,6 @@
 
   /* ============ EVENTS ============ */
   function bindEvents() {
-    // Unit toggle
-    document.querySelectorAll("[data-unit]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const unit = btn.dataset.unit;
-        if (unit === state.unit) return;
-        state.unit = unit;
-        document
-          .querySelectorAll("[data-unit]")
-          .forEach((b) => b.classList.toggle("active", b.dataset.unit === unit));
-        renderAllTelemetry();
-      });
-    });
-
     // View mode toggle (Full View vs All Cams Wall)
     document.querySelectorAll("[data-view]").forEach((btn) => {
       btn.addEventListener("click", () => {

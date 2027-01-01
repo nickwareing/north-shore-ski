@@ -82,46 +82,35 @@
 
   function fmtTemp(c, dec = 1) {
     if (c == null || Number.isNaN(c)) return "—";
-    if (state.unit === "imperial") return `${((c * 9) / 5 + 32).toFixed(dec === 0 ? 0 : 1)}°F`;
     return `${Number(c).toFixed(dec)}°C`;
   }
 
   function fmtTempAxis(c) {
-    if (state.unit === "imperial") return `${Math.round((c * 9) / 5 + 32)}°`;
     return `${Math.round(c)}°`;
   }
 
   function fmtElev(m) {
     if (m == null || Number.isNaN(m)) return "—";
-    if (state.unit === "imperial") return `${Math.round(m * 3.28084).toLocaleString()} ft`;
     return `${Math.round(m).toLocaleString()} m`;
   }
 
   function fmtSnow(cm, dec = 1) {
     if (cm == null || Number.isNaN(cm)) return "—";
-    if (state.unit === "imperial") return `${(cm / 2.54).toFixed(dec)} in`;
     return `${Number(cm).toFixed(dec)} cm`;
   }
 
   function fmtRain(mm, dec = 1) {
     if (mm == null || Number.isNaN(mm)) return "—";
-    if (state.unit === "imperial") return `${(mm / 25.4).toFixed(2)} in`;
     return `${Number(mm).toFixed(dec)} mm`;
   }
 
   function fmtWind(kmh) {
     if (kmh == null || Number.isNaN(kmh)) return "—";
-    if (state.unit === "imperial") return `${Math.round(kmh * 0.621371)} mph`;
     return `${Math.round(kmh)} km/h`;
   }
 
   function fmtVis(meters) {
     if (meters == null || Number.isNaN(meters)) return "—";
-    if (state.unit === "imperial") {
-      const mi = meters / 1609.344;
-      if (mi < 0.25) return `${Math.round(meters * 3.28084)} ft`;
-      return mi < 10 ? `${mi.toFixed(1)} mi` : `${Math.round(mi)} mi`;
-    }
     if (meters < 1000) return `${Math.round(meters)} m`;
     const km = meters / 1000;
     return km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
@@ -186,10 +175,6 @@
         "freezing_level_height",
         "snowfall",
         "rain",
-        "cloud_cover",
-        "cloud_cover_low",
-        "cloud_cover_mid",
-        "cloud_cover_high",
         "visibility",
         "wind_speed_10m",
         "wind_gusts_10m",
@@ -235,10 +220,6 @@
       "freezing_level_height",
       "snowfall",
       "rain",
-      "cloud_cover",
-      "cloud_cover_low",
-      "cloud_cover_mid",
-      "cloud_cover_high",
       "visibility",
       "wind_speed_10m",
       "wind_gusts_10m",
@@ -389,7 +370,7 @@
     return {
       chartId: "temp",
       title: `Temperature (${loc.name} · ${fmtElev(loc.elevM)})`,
-      sub: "Hourly air temperature with 0°C / 32°F freezing reference",
+      sub: "Hourly air temperature with 0°C freezing reference",
       svg: `
         <svg viewBox="0 0 ${W} ${H}" data-wx-chart="temp" data-pad-l="${padL}" data-pad-r="${padR}" data-w="${W}" data-count="${count}">
           ${bg}
@@ -570,75 +551,6 @@
     };
   }
 
-  function buildCloudCoverBands(sliced) {
-    const W = 700, H = 76, padL = 34, padR = 10, padT = 8, padB = 22;
-    const plotW = W - padL - padR, plotH = H - padT - padB;
-    const { count, times, getSeries, active } = sliced;
-    const xFor = (i) => padL + ((i + 0.5) / count) * plotW;
-    const yFor = (v) => padT + ((100 - Math.max(0, Math.min(100, v))) / 100) * plotH;
-
-    const bands = [
-      { key: "cloud_cover", label: "Total", sub: "All decks", fill: "#475569" },
-      { key: "cloud_cover_high", label: "High", sub: "> 8 km", fill: "#64748b" },
-      { key: "cloud_cover_mid", label: "Mid", sub: "3–8 km", fill: "#0284c7" },
-      { key: "cloud_cover_low", label: "Low", sub: "< 3 km", fill: "#d97706" },
-    ];
-
-    const bandHtml = bands
-      .map((b, idx) => {
-        const isLast = idx === bands.length - 1;
-        const bh = isLast ? H : H - 12;
-        const bPadB = isLast ? padB : 6;
-        const bPlotH = bh - padT - bPadB;
-        const byFor = (v) => padT + ((100 - Math.max(0, Math.min(100, v))) / 100) * bPlotH;
-        const { bg, xLabels } = buildDayNightBackdrop(times, padL, padT, plotW, bPlotH);
-
-        const modelsData = active
-          .map((m) => ({ m, vals: getSeries(b.key, m.id) }))
-          .filter((x) => x.vals);
-        const primary = modelsData[0];
-
-        const area = primary
-          ? makeAreaFill(primary.vals, xFor, byFor, padT + bPlotH, b.fill, b.key === "cloud_cover_low" ? 0.2 : 0.12)
-          : "";
-        const lines = modelsData
-          .map(({ m, vals }) => makePolyline(vals, xFor, byFor, m.color, { strokeWidth: 1.8 }))
-          .join("");
-
-        return `
-          <div class="wx-cloud-band">
-            <div class="wx-cloud-band-label">
-              <span>${b.label}</span>
-              <small>${b.sub}</small>
-            </div>
-            <div class="wx-svg-wrap">
-              <svg viewBox="0 0 ${W} ${bh}" data-wx-chart="cloud-${b.key}" data-pad-l="${padL}" data-pad-r="${padR}" data-w="${W}" data-count="${count}">
-                ${bg}
-                <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#e2e8f0" stroke-width="1"/>
-                <line x1="${padL}" y1="${(padT + bPlotH / 2).toFixed(1)}" x2="${W - padR}" y2="${(padT + bPlotH / 2).toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>
-                <line x1="${padL}" y1="${(padT + bPlotH).toFixed(1)}" x2="${W - padR}" y2="${(padT + bPlotH).toFixed(1)}" stroke="#cbd5e1" stroke-width="1"/>
-                <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" font-size="8.5" fill="#94a3b8" font-family="JetBrains Mono, monospace">100</text>
-                <text x="${padL - 5}" y="${(padT + bPlotH / 2 + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#94a3b8" font-family="JetBrains Mono, monospace">50</text>
-                <text x="${padL - 5}" y="${(padT + bPlotH).toFixed(1)}" text-anchor="end" font-size="8.5" fill="#94a3b8" font-family="JetBrains Mono, monospace">0</text>
-                ${area}
-                ${lines}
-                <line class="wx-crosshair hidden" x1="0" y1="${padT}" x2="0" y2="${padT + bPlotH}" stroke="#0f1d2e" stroke-width="1.2" stroke-dasharray="3 2"/>
-                ${isLast ? xLabels : ""}
-              </svg>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
-
-    return {
-      chartId: "cloud",
-      title: "Cloud Cover by Altitude (%)",
-      sub: "Stacked Total, High (>8 km), Mid (3–8 km), and slope-level Low (<3 km) cloud decks",
-      customBody: `<div class="wx-cloud-stack">${bandHtml}</div>`,
-    };
-  }
-
   function buildVisibilityChart(sliced) {
     const W = 760, H = 190, padL = 56, padR = 14, padT = 14, padB = 26;
     const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -814,9 +726,8 @@
     const fz = getSeries("freezing_level_height", "gfs_seamless") || getSeries("freezing_level_height", "icon_seamless") || [];
     const snow = getSeries("snowfall", refModel) || [];
     const rain = getSeries("rain", refModel) || [];
-    const lowC = getSeries("cloud_cover_low", refModel) || [];
-    const totC = getSeries("cloud_cover", refModel) || [];
     const vis = getSeries("visibility", "gfs_seamless") || [];
+    const hum = getSeries("relative_humidity_2m", refModel) || [];
     const spd = getSeries("wind_speed_10m", refModel) || [];
     const gst = getSeries("wind_gusts_10m", refModel) || [];
     const dir = getSeries("wind_direction_10m", refModel) || [];
@@ -844,9 +755,9 @@
           <td class="mono">${fmtElev(fz[i])}</td>
           <td class="mono ${s3 >= 0.3 ? "snow-cell" : ""}">${s3 >= 0.1 ? fmtSnow(s3, 1) : "—"}</td>
           <td class="mono">${r3 >= 0.1 ? fmtRain(r3, 1) : "—"}</td>
-          <td class="mono">${lowC[i] != null ? `${Math.round(lowC[i])}%` : "—"} / ${totC[i] != null ? `${Math.round(totC[i])}%` : "—"}</td>
           <td class="mono vis-cell">${fmtVis(visM)}</td>
-          <td class="mono">${windDir(dir[i])} ${fmtWind(spd[i])} ${gst[i] != null ? `(G${Math.round(state.unit === "imperial" ? gst[i] * 0.621371 : gst[i])})` : ""}</td>
+          <td class="mono">${hum[i] != null ? `${Math.round(hum[i])}%` : "—"}</td>
+          <td class="mono">${windDir(dir[i])} ${fmtWind(spd[i])} ${gst[i] != null ? `(G${Math.round(gst[i])})` : ""}</td>
         </tr>
       `);
     }
@@ -869,8 +780,8 @@
                 <th>Freezing Lvl</th>
                 <th>3h Snow</th>
                 <th>3h Rain</th>
-                <th>Low / Total Cloud</th>
                 <th>Visibility</th>
+                <th>Humidity</th>
                 <th>Wind (Gust)</th>
               </tr>
             </thead>
@@ -913,7 +824,6 @@
       setReadout("temp", "Hover or tap chart to inspect");
       setReadout("freezing", "Hover or tap chart to inspect");
       setReadout("precip", "Hover or tap chart to inspect");
-      setReadout("cloud", "Hover or tap chart to inspect");
       setReadout("visibility", "Hover or tap chart to inspect");
       setReadout("wind", "Hover or tap chart to inspect");
       setReadout("humidity", "Hover to inspect");
@@ -944,16 +854,6 @@
     const pFmt = state.precipMode === "rain" ? fmtRain : fmtSnow;
     setReadout("precip", `${stamp} ${modelJoin(pMetric, (v) => `${pFmt(v, 1)}/h`)}`);
 
-    const refId = active[0]?.id || "gfs_seamless";
-    const cTot = getSeries("cloud_cover", refId)?.[idx];
-    const cHi = getSeries("cloud_cover_high", refId)?.[idx];
-    const cMid = getSeries("cloud_cover_mid", refId)?.[idx];
-    const cLow = getSeries("cloud_cover_low", refId)?.[idx];
-    setReadout(
-      "cloud",
-      `${stamp} <span>Total ${cTot ?? "—"}% · High ${cHi ?? "—"}% · Mid ${cMid ?? "—"}% · <strong>Low ${cLow ?? "—"}%</strong></span>`
-    );
-
     const visV = getSeries("visibility", "gfs_seamless")?.[idx];
     setReadout("visibility", `${stamp} <strong>${fmtVis(visV)}</strong>`);
 
@@ -963,7 +863,7 @@
         const g = getSeries("wind_gusts_10m", m.id)?.[idx];
         const d = getSeries("wind_direction_10m", m.id)?.[idx];
         return s != null
-          ? `<span style="color:${m.color};font-weight:700">${m.label.split(" ")[0]}: ${windDir(d)} ${fmtWind(s)}${g != null ? ` (G${Math.round(state.unit === "imperial" ? g * 0.621371 : g)})` : ""}</span>`
+          ? `<span style="color:${m.color};font-weight:700">${m.label.split(" ")[0]}: ${windDir(d)} ${fmtWind(s)}${g != null ? ` (G${Math.round(g)})` : ""}</span>`
           : null;
       })
       .filter(Boolean)
@@ -1078,8 +978,8 @@
       sliced.getSeries("freezing_level_height", "gfs_seamless")?.[0] ??
       sliced.getSeries("freezing_level_height", "icon_seamless")?.[0];
     const visNow = sliced.getSeries("visibility", "gfs_seamless")?.[0];
-    const lowCloudNow = sliced.getSeries("cloud_cover_low", refId)?.[0];
-    const totCloudNow = sliced.getSeries("cloud_cover", refId)?.[0];
+    const humNow = sliced.getSeries("relative_humidity_2m", refId)?.[0];
+    const presNow = sliced.getSeries("surface_pressure", refId)?.[0];
     const spdNow = sliced.getSeries("wind_speed_10m", refId)?.[0];
     const gstNow = sliced.getSeries("wind_gusts_10m", refId)?.[0];
     const dirNow = sliced.getSeries("wind_direction_10m", refId)?.[0];
@@ -1110,9 +1010,9 @@
         <div class="wx-kpi-sub">${visNow != null && visNow < 2000 ? "Fog / whiteout risk" : "HRRR / GFS"}</div>
       </div>
       <div class="wx-kpi">
-        <div class="wx-kpi-label">Low / Total Cloud</div>
-        <div class="wx-kpi-val mono">${lowCloudNow != null ? `${Math.round(lowCloudNow)}%` : "—"} / ${totCloudNow != null ? `${Math.round(totCloudNow)}%` : "—"}</div>
-        <div class="wx-kpi-sub">Low (&lt;3 km) is slope fog</div>
+        <div class="wx-kpi-label">Humidity / Press.</div>
+        <div class="wx-kpi-val mono">${humNow != null ? `${Math.round(humNow)}%` : "—"}</div>
+        <div class="wx-kpi-sub mono">${presNow != null ? `${Math.round(presNow)} hPa` : "—"}</div>
       </div>
       <div class="wx-kpi">
         <div class="wx-kpi-label">Wind &amp; Gusts</div>
@@ -1124,7 +1024,6 @@
     const cTemp = buildTempChart(sliced, loc);
     const cFz = buildFreezingLevelChart(sliced, loc);
     const cPrecip = buildPrecipChart(sliced);
-    const cCloud = buildCloudCoverBands(sliced);
     const cVis = buildVisibilityChart(sliced);
     const cWind = buildWindChart(sliced);
     const cHum = buildMiniMetricChart(
@@ -1148,7 +1047,6 @@
       ${renderPanelShell(cTemp)}
       ${renderPanelShell(cFz)}
       ${renderPanelShell(cPrecip)}
-      ${renderPanelShell(cCloud)}
       ${renderPanelShell(cVis)}
       ${renderPanelShell(cWind)}
       <div class="wx-two-col">
@@ -1163,17 +1061,6 @@
 
   /* ============ EVENTS & BOOT ============ */
   function bindEvents() {
-    document.querySelectorAll("[data-unit]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.unit === state.unit) return;
-        state.unit = btn.dataset.unit;
-        document
-          .querySelectorAll("[data-unit]")
-          .forEach((b) => b.classList.toggle("active", b.dataset.unit === state.unit));
-        renderAll();
-      });
-    });
-
     document.querySelectorAll("[data-days]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const d = Number(btn.dataset.days);
