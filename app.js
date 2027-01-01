@@ -1039,179 +1039,6 @@
     `;
   }
 
-  function buildVisCloudChartSvg(name, weather) {
-    const hours = weather?.next24 || [];
-    if (!hours.length) return "";
-
-    const W = 540;
-    const H = 96;
-    const padL = 36;
-    const padR = 10;
-    const padT = 12;
-    const padB = 20;
-    const plotW = W - padL - padR;
-    const plotH = H - padT - padB;
-    const visCapM = 20000; // Cap visual scale at 20 km so 0–5 km fog dips stand out
-
-    const xFor = (i) => padL + ((i + 0.5) / hours.length) * plotW;
-    const yForVis = (v) =>
-      padT + (1 - Math.min(visCapM, Math.max(0, v)) / visCapM) * plotH;
-    const barW = Math.max(6, plotW / hours.length - 4);
-
-    let bars = "";
-    let labels = "";
-    const visPts = [];
-
-    hours.forEach((h, i) => {
-      const cx = xFor(i);
-      const low = h.cloudLow ?? 0;
-      const tot = h.cloudTotal ?? 0;
-      const tip = `${h.hour}:00 — Vis ${fmtVis(h.visM)}, Low cloud ${low}%, Total cloud ${tot}%`;
-
-      if (low > 2) {
-        const bh = Math.max(2, (low / 100) * plotH);
-        const fill = low >= 70 ? "#f59e0b" : "#94a3b8";
-        bars += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(padT + plotH - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${fill}" opacity="${low >= 70 ? "0.42" : "0.28"}"><title>${tip}</title></rect>`;
-      }
-      if (h.visM != null) {
-        visPts.push(`${cx.toFixed(1)},${yForVis(h.visM).toFixed(1)}`);
-      }
-      if (i % 4 === 0) {
-        const hrNum = Number(h.hour);
-        const hrTxt =
-          hrNum === 0 ? "12a" : hrNum === 12 ? "12p" : hrNum > 12 ? `${hrNum - 12}p` : `${hrNum}a`;
-        labels += `<text x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" fill="#64748b" font-family="JetBrains Mono, monospace">${hrTxt}</text>`;
-      }
-    });
-
-    const topLbl = state.unit === "imperial" ? "12mi+" : "20km+";
-    const midLbl = state.unit === "imperial" ? "6mi" : "10km";
-
-    return `
-      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Next 24 hours visibility and low cloud cover for ${esc(name)}">
-        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#e2e8f0" stroke-width="1"/>
-        <line x1="${padL}" y1="${(padT + plotH / 2).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH / 2).toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>
-        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1"/>
-        <text x="${padL - 4}" y="${padT + 4}" text-anchor="end" font-size="8" fill="#94a3b8" font-family="JetBrains Mono, monospace">${topLbl}</text>
-        <text x="${padL - 4}" y="${(padT + plotH / 2 + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="#94a3b8" font-family="JetBrains Mono, monospace">${midLbl}</text>
-        <text x="${padL - 4}" y="${padT + plotH}" text-anchor="end" font-size="8" fill="#94a3b8" font-family="JetBrains Mono, monospace">0</text>
-        ${bars}
-        ${
-          visPts.length > 1
-            ? `<polyline fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${visPts.join(" ")}"/>`
-            : ""
-        }
-        ${labels}
-      </svg>
-    `;
-  }
-
-  function renderNorthShoreSkyCard() {
-    const el = document.getElementById("ns-sky-card");
-    if (!el) return;
-    const wxList = RESORTS.map((r) => ({ resort: r, wx: state.weather[r.id] })).filter(
-      (x) => x.wx
-    );
-    if (!wxList.length) {
-      el.classList.add("hidden");
-      return;
-    }
-
-    const avgInt = (vals) => {
-      const nums = vals.filter((v) => v != null && !Number.isNaN(v));
-      return nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : null;
-    };
-
-    const avgTotal = avgInt(wxList.map((x) => x.wx.current.cloudCover));
-    const avgLow = avgInt(wxList.map((x) => x.wx.current.cloudLow));
-    const avgMid = avgInt(wxList.map((x) => x.wx.current.cloudMid));
-    const avgHigh = avgInt(wxList.map((x) => x.wx.current.cloudHigh));
-    const visNums = wxList.map((x) => x.wx.current.visM).filter((v) => v != null);
-    const minVisNow = visNums.length ? Math.min(...visNums) : null;
-
-    // Build regional 24h series (avg low cloud & worst-case min visibility across the 3 peaks)
-    const hoursLen = Math.min(...wxList.map((x) => x.wx.next24.length));
-    const regionalNext24 = [];
-    for (let i = 0; i < hoursLen; i++) {
-      const visAtI = wxList.map((x) => x.wx.next24[i]?.visM).filter((v) => v != null);
-      regionalNext24.push({
-        hour: wxList[0].wx.next24[i].hour,
-        visM: visAtI.length ? Math.min(...visAtI) : null,
-        cloudLow: avgInt(wxList.map((x) => x.wx.next24[i]?.cloudLow)),
-        cloudTotal: avgInt(wxList.map((x) => x.wx.next24[i]?.cloudTotal)),
-      });
-    }
-
-    const visVals24 = regionalNext24.map((h) => h.visM).filter((v) => v != null);
-    const visRange = visVals24.length
-      ? `${fmtVis(Math.min(...visVals24))} – ${fmtVis(Math.max(...visVals24))}`
-      : "—";
-
-    const sky = skySummary(minVisNow, avgTotal, avgLow);
-    const layers = [
-      {
-        name: "Low",
-        sub: "< 3 km · Slope level",
-        pct: avgLow,
-        cls: (avgLow ?? 0) >= 70 ? "is-low-heavy" : "is-low-mid",
-      },
-      { name: "Mid", sub: "3–8 km deck", pct: avgMid, cls: "" },
-      { name: "High", sub: "> 8 km cirrus", pct: avgHigh, cls: "" },
-    ];
-
-    const perResortChips = wxList
-      .map(({ resort, wx }) => {
-        const shortName = resort.name.replace(" Mountain", "");
-        const lowStr = wx.current.cloudLow != null ? `${wx.current.cloudLow}% low` : "—";
-        return `<span class="ns-sky-chip"><strong>${esc(shortName)}</strong><span class="mono">${fmtVis(wx.current.visM)} · ${lowStr}</span></span>`;
-      })
-      .join("");
-
-    el.classList.remove("hidden");
-    el.innerHTML = `
-      <div class="panel-head" style="margin-bottom:0">
-        <h3 class="panel-title">North Shore Visibility &amp; Cloud Cover (${avgTotal != null ? `${avgTotal}% total` : "—"})</h3>
-        <span class="sky-pill ${sky.cls}">${sky.label}</span>
-      </div>
-
-      <div class="ns-sky-body">
-        <div class="ns-sky-left">
-          <div class="cloud-layers">
-            ${layers
-              .map(
-                (l) => `
-              <div class="cloud-layer">
-                <div class="cloud-layer-head">
-                  <span class="cloud-layer-name">${l.name}</span>
-                  <span class="cloud-layer-pct mono">${l.pct != null ? `${l.pct}%` : "—"}</span>
-                </div>
-                <div class="cloud-bar-track">
-                  <div class="cloud-bar-fill ${l.cls}" style="width:${Math.max(0, Math.min(100, l.pct ?? 0))}%"></div>
-                </div>
-                <div class="cloud-layer-sub">${l.sub}</div>
-              </div>
-            `
-              )
-              .join("")}
-          </div>
-          <div class="ns-sky-resorts">${perResortChips}</div>
-        </div>
-
-        <div class="ns-sky-right">
-          <div class="chart-head" style="margin-bottom:4px">
-            <span class="chart-title" style="font-size:0.74rem">Next 24h Ridge Visibility &amp; Low Cloud</span>
-            <div class="chart-legend">
-              <span class="lg-item"><span class="lg-swatch" style="background:#0284c7;height:2px"></span>Min Vis</span>
-              <span class="lg-item"><span class="lg-swatch" style="background:#f59e0b;opacity:0.65"></span>Avg Low Cloud</span>
-              <span class="mono">Vis: ${visRange}</span>
-            </div>
-          </div>
-          ${buildVisCloudChartSvg("North Shore Mountains", { next24: regionalNext24 })}
-        </div>
-      </div>
-    `;
-  }
-
   /* ============ RENDERING ============ */
   function renderStatusPills() {
     const wp = document.getElementById("pill-weather");
@@ -1830,7 +1657,10 @@
       wxEl.innerHTML = `
         <div class="panel-head" style="margin-bottom: 0">
           <h3 class="panel-title">Open-Meteo Mountain Weather</h3>
-          <span class="fz-tag ${fz.cls}">${fz.label}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="fz-tag ${fz.cls}">${fz.label}</span>
+            <a class="cam-mini-btn" href="./weather.html?loc=${resort.id}">Detailed Forecast →</a>
+          </div>
         </div>
 
         <div class="weather-current">
@@ -1894,7 +1724,6 @@
   function renderAllTelemetry() {
     renderStatusPills();
     renderCompareStrip();
-    renderNorthShoreSkyCard();
     RESORTS.forEach((r) => renderResortTelemetry(r));
   }
 

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>North Shore Mountain Weather — Multi-Model Alpine Forecast</title>
+  <meta name="description" content="Multi-model Open-Meteo alpine weather forecast for Vancouver's North Shore ski resorts: temperature, freezing level, snowfall, 4-band cloud cover, visibility, wind & gusts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://api.open-meteo.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M2 22L10.5 7L16.5 16.5L20 11L26 22H2Z" fill="currentColor" opacity="0.16"/>
+            <path d="M2 22L10.5 7L16.5 16.5L20 11L26 22H2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M7.6 12.2L10.5 13.8L13.1 11.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>North Shore Snow &amp; Cams</h1>
+          <p class="subtitle">Multi-Model Alpine Weather — HRRR/GFS · GEM HRDPS · ECMWF · ICON</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <nav class="page-nav" aria-label="Dashboard sections">
+          <a class="page-nav-link" href="./index.html">Alpine</a>
+          <a class="page-nav-link" href="./nordic.html">Cypress Nordic</a>
+          <a class="page-nav-link active" href="./weather.html">Weather</a>
+        </nav>
+
+        <div class="status-pills" aria-live="polite">
+          <span class="status-pill" id="pill-weather">
+            <span class="dot dot-loading"></span>
+            <span>Open-Meteo</span>
+          </span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Units">
+          <button type="button" class="seg-btn active" data-unit="metric">cm / °C</button>
+          <button type="button" class="seg-btn" data-unit="imperial">in / °F</button>
+        </div>
+
+        <button type="button" class="btn-refresh" id="btn-refresh" title="Refresh Open-Meteo model runs">
+          <svg class="icon-refresh" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Location, Model, and Horizon Controls -->
+    <section class="wx-controls-card" aria-label="Forecast controls">
+      <div class="wx-controls-row">
+        <div class="wx-control-group">
+          <span class="wx-group-label">Mountain</span>
+          <div class="cam-toolbar" id="loc-selector" role="group" aria-label="Select North Shore mountain"></div>
+        </div>
+
+        <div class="wx-control-group">
+          <span class="wx-group-label">Horizon</span>
+          <div class="segmented" role="group" aria-label="Forecast length">
+            <button type="button" class="seg-btn" data-days="2">2 Days</button>
+            <button type="button" class="seg-btn active" data-days="4">4 Days</button>
+            <button type="button" class="seg-btn" data-days="7">7 Days</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wx-controls-row">
+        <div class="wx-control-group">
+          <span class="wx-group-label">Models</span>
+          <div class="cam-toolbar" id="model-selector" role="group" aria-label="Toggle weather models"></div>
+        </div>
+        <div class="muted mono" style="font-size:0.74rem" id="loc-coords"></div>
+      </div>
+    </section>
+
+    <!-- Current Snapshot KPI Strip -->
+    <section class="wx-summary-strip" id="wx-summary-strip" aria-label="Current mountain telemetry"></section>
+
+    <!-- Synchronized Multi-Day Alpine Charts -->
+    <div class="wx-charts-stack" id="wx-charts-stack">
+      <div class="loading-note">Fetching multi-model mountain forecasts from Open-Meteo…</div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <span>Multi-model mountain forecast live from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (NOAA HRRR/GFS, ECCC GEM HRDPS/RDPS, ECMWF IFS, DWD ICON · America/Vancouver).</span>
+        <span>Shaded bands indicate nighttime hours; hover or drag across any chart to inspect synchronized hourly values.</span>
+      </div>
+      <div class="footer-updated mono" id="footer-updated">Initializing…</div>
+    </div>
+  </footer>
+
+  <script src="./weather.js"></script>
+</body>
+</html>

@@ -1003,7 +1003,10 @@
       wxEl.innerHTML = `
         <div class="panel-head" style="margin-bottom:0">
           <h3 class="panel-title">Open-Meteo Hollyburn Weather</h3>
-          <span class="fz-tag ${fz.cls}">${fz.label}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="fz-tag ${fz.cls}">${fz.label}</span>
+            <a class="cam-mini-btn" href="./weather.html?loc=nordic">Detailed Forecast →</a>
+          </div>
         </div>
 
         <div class="weather-current">

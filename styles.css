@@ -1616,6 +1616,292 @@ button {
   border: 1px solid var(--closed-border);
 }
 
+/* ============ DEDICATED WEATHER PAGE (ALPINECONDITIONS-INSPIRED) ============ */
+.wx-controls-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.wx-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wx-control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.wx-group-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.model-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.model-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.model-chip.active {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--model-color, var(--accent));
+  box-shadow: 0 0 0 1px var(--model-color, var(--accent));
+}
+
+.model-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--model-color, var(--accent));
+  opacity: 0.35;
+}
+
+.model-chip.active .model-dot {
+  opacity: 1;
+}
+
+.wx-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.wx-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.wx-kpi-label {
+  font-size: 0.67rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.wx-kpi-val {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 3px;
+  line-height: 1.15;
+}
+
+.wx-kpi-sub {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.wx-charts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wx-chart-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.wx-chart-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wx-chart-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wx-chart-title-wrap h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.wx-chart-sub {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.wx-chart-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wx-hover-readout {
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 4px 9px;
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wx-svg-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+.wx-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.wx-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+
+.wx-cloud-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wx-cloud-band {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.wx-cloud-band-label {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  line-height: 1.2;
+}
+
+.wx-cloud-band-label small {
+  font-weight: 500;
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+}
+
+/* Tabular 3-hour breakdown */
+.wx-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.wx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.wx-table th {
+  text-align: left;
+  padding: 8px 10px;
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border);
+}
+
+.wx-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+}
+
+.wx-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.wx-table tr.is-day-start td {
+  border-top: 2px solid var(--border-strong);
+  background: #fafdff;
+}
+
+.wx-table tr.is-fog-row td.vis-cell {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.wx-table td.snow-cell {
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+
 /* ============ FOOTER ============ */
 .footer {
   border-top: 1px solid var(--border);
@@ -1664,8 +1950,12 @@ button {
   .ns-sky-body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .data-split {
+  .data-split,
+  .wx-two-col {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .wx-summary-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .cams-grid.many,
   .cams-wall-grid {
@@ -1776,10 +2066,25 @@ button {
     width: 100%;
   }
   .page-nav-link {
-    flex: 1 1 50%;
+    flex: 1 1 0;
     text-align: center;
-    font-size: 0.76rem;
-    padding: 6px 8px;
+    font-size: 0.74rem;
+    padding: 6px 6px;
+  }
+  .wx-controls-card,
+  .wx-chart-panel {
+    padding: 12px 13px;
+  }
+  .wx-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .wx-cloud-band {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .wx-cloud-band-label {
+    font-size: 0.67rem;
   }
   .cam-caption {
     flex-wrap: wrap;

@@ -5,6 +5,7 @@ A zero-build static dashboard combining **live webcams**, **official snow report
 - **Cypress Mountain** (915 m – 1,440 m, West Vancouver) — plus a dedicated **Cypress Nordic** page (`nordic.html`) covering the Hollyburn Ridge cross-country trail network, Nordic webcam, and base/upper elevation weather
 - **Grouse Mountain** (866 m – 1,231 m, North Vancouver)
 - **Mt Seymour** (935 m – 1,265 m, North Vancouver)
+- **Dedicated Multi-Model Weather Page (`weather.html`)** comparing NOAA HRRR/GFS, ECCC GEM HRDPS, ECMWF, and DWD ICON across temperature, freezing level, cumulative precipitation, 4-band cloud cover, visibility, wind & gusts, humidity, pressure, and a 3-hour summary table
 
 ## Run locally
 
